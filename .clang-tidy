@@ -1,8 +1,97 @@
+Checks:
+  - readability-identifier-naming
+  - readability-identifier-length
+
+WarningsAsErrors: "*"
+
 CheckOptions:
-  - { key: readability-identifier-naming.ClassCase,           value: CamelCase }
-  - { key: readability-identifier-naming.FunctionCase,        value: lower_case }
-  - { key: readability-identifier-naming.VariableCase,        value: lower_case }
-  - { key: readability-identifier-naming.PrivateMemberPrefix, value: m_ }
-  - { key: readability-identifier-naming.EnumCase,            value: CamelCase }
-  - { key: readability-identifier-naming.EnumConstantCase,    value: CamelCase }
-  - { key: readability-identifier-naming.MacroDefinitionCase, value: UPPER_CASE }
+  # =============================================================================
+  # IDENTIFIER LENGTH REQUIREMENTS
+  # =============================================================================
+
+  # Minimum lengths for various identifier types (prevents single/double letter names)
+  - { key: readability-identifier-length.MinimumVariableNameLength,     value: 1 }
+  - { key: readability-identifier-length.MinimumParameterNameLength,    value: 1 }
+  - { key: readability-identifier-length.MinimumLoopCounterNameLength,  value: 1 }
+  - { key: readability-identifier-length.MinimumExceptionNameLength,    value: 1 }
+
+  # Allowed short names for loop counters (i, j, k are acceptable)
+  - { key: readability-identifier-length.IgnoredLoopCounterNames,       value: "i,j,k,n,x,y" }
+
+  # =============================================================================
+  # NAMING CONVENTIONS - CASE STYLES
+  # =============================================================================
+
+  # Default fallback for unspecified types
+  # - { key: readability-identifier-naming.DefaultCase,             value: lower_case }
+
+  # Classes and Types (PascalCase/CamelCase)
+  - { key: readability-identifier-naming.ClassCase,               value: CamelCase }
+  - { key: readability-identifier-naming.ClassIgnoredRegexp,      value: ".*_t$" }
+  - { key: readability-identifier-naming.AbstractClassCase,       value: CamelCase }
+  - { key: readability-identifier-naming.StructCase,              value: CamelCase }
+  - { key: readability-identifier-naming.StructIgnoredRegexp,      value: ".*_t$" }
+  - { key: readability-identifier-naming.UnionCase,               value: CamelCase }
+  - { key: readability-identifier-naming.EnumCase,                value: CamelCase }
+  - { key: readability-identifier-naming.TypeAliasCase,           value: CamelCase }
+  - { key: readability-identifier-naming.TypedefCase,             value: CamelCase }
+
+  # Methods and Functions (camelBack/camelCase)
+  - { key: readability-identifier-naming.FunctionCase,            value: lower_case }
+  - { key: readability-identifier-naming.MethodCase,              value: lower_case }
+  - { key: readability-identifier-naming.ClassMethodCase,         value: lower_case }
+
+  # Variables and Members (camelBack with prefixes)
+  - { key: readability-identifier-naming.VariableCase,            value: lower_case }
+  - { key: readability-identifier-naming.MemberCase,              value: camelBack }
+  - { key: readability-identifier-naming.ClassMemberCase,         value: camelBack }
+
+  # Constants (UPPER_CASE)
+  - { key: readability-identifier-naming.ConstantCase,            value: lower_case }
+  #- { key: readability-identifier-naming.ClassConstantCase,       value: UPPER_CASE }
+  - { key: readability-identifier-naming.EnumConstantCase,        value: UPPER_CASE }
+
+  # Parameters (camelBack)
+  - { key: readability-identifier-naming.ParameterCase,           value: lower_case }
+  - { key: readability-identifier-naming.ParameterSuffix,         value: '_' }
+
+  # Other types
+  - { key: readability-identifier-naming.MacroDefinitionCase,     value: UPPER_CASE }
+  - { key: readability-identifier-naming.TemplateParameterCase,   value: CamelCase }
+  - { key: readability-identifier-naming.NamespaceCase,           value: lower_case }
+
+  # =============================================================================
+  # NAMING CONVENTIONS - PREFIXES AND SUFFIXES
+  # =============================================================================
+
+  # Abstract classes should have 'I' prefix (e.g., ILogger)
+  - { key: readability-identifier-naming.AbstractClassPrefix,     value: "i" }
+
+  # Member variable prefixes by access level
+  - { key: readability-identifier-naming.PrivateMemberPrefix,     value: "m_" }
+  - { key: readability-identifier-naming.ProtectedMemberPrefix,   value: "m_" }
+  - { key: readability-identifier-naming.PublicMemberPrefix,      value: "" }
+
+  # Pointer prefixes (Hungarian-style for clarity)
+  #- { key: readability-identifier-naming.PointerParameterPrefix,    value: "p_" }
+  #- { key: readability-identifier-naming.ConstantPointerPrefix,     value: "p_" }
+  - { key: readability-identifier-naming.GlobalPointerPrefix,       value: "gp_" }
+
+  # =============================================================================
+  # NAMING CONVENTIONS - SUFFIXES
+  # =============================================================================
+
+  # Common suffixes for specific types
+  - { key: readability-identifier-naming.ClassSuffix,              value: "" }
+  - { key: readability-identifier-naming.StructSuffix,             value: "" }
+  - { key: readability-identifier-naming.EnumSuffix,               value: "" }
+  # =============================================================================
+  # NAMING CONVENTIONS - BEHAVIOR FLAGS
+  # =============================================================================
+
+  # Disable trailing underscores (prefer camelBack or prefixes instead)
+  - { key: readability-identifier-naming.AllowTrailingUnderscore,   value: false }
+
+  # Check anonymous fields in parent classes
+  - { key: readability-identifier-naming.CheckAnonFieldInParent,    value: true }
+

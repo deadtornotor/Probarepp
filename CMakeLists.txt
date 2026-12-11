@@ -1,4 +1,36 @@
-cmake_minimum_required(VERSION 3.10)
+# ====================================================================
+# CMake Modules
+# ====================================================================
+
+list(APPEND CMAKE_MODULE_PATH
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake"
+)
+
+# ====================================================================
+# Prevent in-source builds
+# ====================================================================
+
+include(PreventInSourceBuilds)
+
+# ====================================================================
+# Project
+# ====================================================================
+
+set(PROJECT_NAME "probarepp")
+string(TOUPPER "${PROJECT_NAME}" PROJECT)
+
+cmake_minimum_required(VERSION 4.0)
+
+project(
+    ${PROJECT_NAME}
+    VERSION 0.0.1
+    DESCRIPTION "Small and simple multithreaded c++ testing library"
+    LANGUAGES CXX
+)
+
+# ====================================================================
+# Main project detection
+# ====================================================================
 
 set(MAIN_PROJECT OFF)
 
@@ -6,57 +38,131 @@ if (CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
     set(MAIN_PROJECT ON)
 endif()
 
-project(probarepp LANGUAGES CXX VERSION 1.0.1)
+# ====================================================================
+# GNU install dirs
+# ====================================================================
 
-include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/CompilerOptions.cmake")
-include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/ProjectFunctions.cmake")
+include(GNUInstallDirs)
 
-# Option to enable/disable test targets
-option(PROBAREPP_TESTS "Build and enable tests" ON)
-# Option to enable/disable precompiled header
-option(PROBARE_USE_PCH "Enable precompiled headers for probare" ON)
+# ====================================================================
+# Global Setup
+# ====================================================================
 
-file(GLOB_RECURSE PROBARE_SRC_FILES CONFIGURE_DEPENDS
+include(ProjectOptions)
+include(ProjectSettings)
+include(CompilerOptions)
+include(ProjectGit)
+
+# ====================================================================
+# Default out directories
+# ====================================================================
+
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${${PROJECT_NAME}_DIST_DIR}/${CMAKE_INSTALL_BINDIR}")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${${PROJECT_NAME}_DIST_DIR}/${CMAKE_INSTALL_LIBDIR}")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${${PROJECT_NAME}_DIST_DIR}/${CMAKE_INSTALL_LIBDIR}")
+
+foreach(CONFIG ${CMAKE_CONFIGURATION_TYPES})
+    string(TOUPPER ${CONFIG} CONFIG_UPPER)
+
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${CONFIG_UPPER} "${CMAKE_BINARY_DIR}/${CONFIG}/${CMAKE_INSTALL_BINDIR}")
+    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_${CONFIG_UPPER} "${CMAKE_BINARY_DIR}/${CONFIG}/${CMAKE_INSTALL_LIBDIR}")
+    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_${CONFIG_UPPER} "${CMAKE_BINARY_DIR}/${CONFIG}/${CMAKE_INSTALL_LIBDIR}")
+endforeach()
+
+
+# ==============================================================================
+# Source files
+# ==============================================================================
+
+file(GLOB_RECURSE SRC_FILES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.[ch]pp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.[ch]"
-    "${CMAKE_CURRENT_SOURCE_DIR}/include/*.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/include/*.hpp"
 )
 
-# --- Library target: probarepp ---
+file(GLOB_RECURSE INCLUDE_FILES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/*.[ch]pp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/*.[ch]"
+)
+
+# ==============================================================================
+# Library
+# ==============================================================================
+
 add_library(
-    probarepp STATIC
-    ${PROBARE_SRC_FILES}
+    ${PROJECT_NAME} STATIC
+    ${SRC_FILES}
+    ${INCLUDE_FILES}
     "${CMAKE_CURRENT_SOURCE_DIR}/include/probare"
 )
 
-probare_setup_target_config_types(probarepp)
-
-if(PROBARE_USE_PCH)
-    target_precompile_headers(probarepp PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include/probare")
-endif()
+project_setup_target_compiler_options(${PROJECT_NAME})
 
 # Mark the header as a public interface
-target_include_directories(probarepp PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_include_directories(${PROJECT_NAME}
+    PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
 
-if(PROBAREPP_TESTS)
-    # Enables ctest
+# ====================================================================
+# Unity
+# ====================================================================
+
+if(${PROJECT}_UNITY)
+    set_target_properties(${PROJECT_NAME}
+        PROPERTIES
+        UNITY_BUILD ON
+    )
+endif()
+# ====================================================================
+# Pch
+# ====================================================================
+
+if(${PROJECT}_PCH)
+    # none currently
+endif()
+
+# ====================================================================
+# Testing
+# ====================================================================
+
+if(${PROJECT}_TEST)
     enable_testing()
 
-    # Guard to ensure build_tests is only defined once
-    if(NOT TARGET build_tests)
-        add_custom_target(build_tests)
-    endif()
+    file(GLOB_RECURSE TEST_SRC_FILES CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.[ch]pp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.[ch]"
+    )
 
-    # Guard to ensure tests is only defined once
-    if(NOT TARGET tests)
-        add_custom_target(tests
-            COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
-            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-        )
-    endif()
+    set(TEST_PROJECT_NAME "${PROJECT_NAME}_test")
 
-    add_probare_test(probarepp)
-    probare_setup_target_config_types(probarepp_test)
-    add_dependencies(tests build_tests)
+    add_executable(
+        ${TEST_PROJECT_NAME}
+        ${TEST_SRC_FILES}
+    )
+
+    target_link_libraries(${TEST_PROJECT_NAME} PRIVATE ${PROJECT_NAME})
+
+    project_setup_target_compiler_options(${TEST_PROJECT_NAME})
 endif()
+
+# ====================================================================
+# Installing
+# ====================================================================
+
+install(
+    TARGETS ${PROJECT_NAME}
+    EXPORT ${PROJECT_NAME}Targets
+
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+install(
+    EXPORT ${PROJECT_NAME}Targets
+    FILE ${PROJECT_NAME}Targets.cmake
+    NAMESPACE ${PROJECT_NAME}::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
+)

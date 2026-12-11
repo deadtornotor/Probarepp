@@ -27,5 +27,5 @@ namespace probare
     extern std::vector<TestEntry> tests;
     extern TestStats testing;
 
-    int run_tests(bool parallel = true);
+    int run_tests(bool parallel_ = true);
 } // namespace probare

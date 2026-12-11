@@ -86,7 +86,7 @@ namespace
             oss << "[ EXCEPTION ] " << test_entry_.name
                 << " threw: " << ex.what();
             PROBARE_ERROR(oss)
-            _PROBARE_FAILED
+            PROBARE_FAILED
         }
     }
 

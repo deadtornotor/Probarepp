@@ -46,20 +46,20 @@ namespace probare
 
 #endif
 
-#ifndef _PROBARE_HELPERS
-#define _PROBARE_HELPERS
+#ifndef PROBARE_HELPERS
+#define PROBARE_HELPERS
 
-#define _PROBARE_SCOPE(scope_func)                                             \
+#define PROBARE_SCOPE(scope_func)                                              \
     do {                                                                       \
         scope_func                                                             \
     } while (0);
 
-#define _PROBARE_FAILED                                                        \
+#define PROBARE_FAILED                                                         \
     {                                                                          \
         ::probare::testing.failed.fetch_add(1);                                \
     }
 
-#define _PROBARE_PASSED                                                        \
+#define PROBARE_PASSED                                                         \
     {                                                                          \
         ::probare::testing.passed.fetch_add(1);                                \
     }

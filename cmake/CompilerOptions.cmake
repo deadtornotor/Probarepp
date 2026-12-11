@@ -1,40 +1,92 @@
-# CompilerOptions.cmake
-# Centralized compiler flags for all configurations and platforms
+include_guard(GLOBAL)
 
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
-# Message output
 if(DEFINED MAIN_PROJECT AND MAIN_PROJECT)
-  message(STATUS "CMAKE_GENERATOR: ${CMAKE_GENERATOR}")
-  message(STATUS "CMAKE_BUILD_TYPE: ${CMAKE_BUILD_TYPE}")
-  message(STATUS "CMAKE_CXX_COMPILER_ID: ${CMAKE_CXX_COMPILER_ID}")
-  message(STATUS "CMAKE_CXX_STANDARD: ${CMAKE_CXX_STANDARD}")
+    message(STATUS "CMAKE_GENERATOR: ${CMAKE_GENERATOR}")
+    message(STATUS "CMAKE_BUILD_TYPE: ${CMAKE_BUILD_TYPE}")
+    message(STATUS "CMAKE_CXX_COMPILER_ID: ${CMAKE_CXX_COMPILER_ID}")
+    message(STATUS "CMAKE_CXX_STANDARD: ${CMAKE_CXX_STANDARD}")
 endif()
 
-# Per-target flags function
-function(probare_setup_target_config_types TARGET_NAME)
-  if(MSVC)
-    target_compile_options(${TARGET_NAME} PRIVATE
-      $<$<CONFIG:Debug>:/W4 /Od /Zi>
-      $<$<CONFIG:Release>:/O2>
-      $<$<CONFIG:RelWithDebInfo>:/O2 /Zi>
-      $<$<CONFIG:MinSizeRel>:/O1>
+function(_setup_sanitizer TARGET)
+    if(NOT DEFINED ${PROJECT}_SANITIZER OR NOT ${PROJECT}_SANITIZER)
+        return()
+    endif()
+
+    if (MSVC)
+        message(FATAL_ERROR "Sanatizer not supported under msvc")
+    endif()
+
+    target_link_options(${TARGET}
+        PRIVATE
+        -fsanitize=${${PROJECT}_SANITIZER}
     )
-  else()
-    target_compile_options(${TARGET_NAME} PRIVATE
-      $<$<CONFIG:Debug>:-Wall -Wextra -pedantic -Werror -O0 -g>
-      $<$<CONFIG:Release>:-O3>
-      $<$<CONFIG:RelWithDebInfo>:-O2 -g>
-      $<$<CONFIG:MinSizeRel>:-Os>
+endfunction()
+
+function(project_setup_target_compiler_options TARGET)
+
+    set_target_properties(${TARGET}
+        PROPERTIES
+        POSITION_INDEPENDENT_CODE ON
     )
 
-    target_compile_definitions(${TARGET_NAME} PRIVATE
-      $<$<CONFIG:Release>:NDEBUG>
-      $<$<CONFIG:RelWithDebInfo>:NDEBUG>
-      $<$<CONFIG:MinSizeRel>:NDEBUG>
+    if(MSVC)
+        target_compile_options(
+            ${TARGET}
+            PRIVATE
+            /W4
+            /WX
+            /MP
+            /Zi
+        )
+
+        target_compile_options(
+            ${TARGET}
+            PRIVATE
+            $<$<CONFIG:Debug>:/Od>
+            $<$<CONFIG:Release>:/O2>
+            $<$<CONFIG:RelWithDebInfo>:/O2>
+            $<$<CONFIG:MinSizeRel>:/O1>
+        )
+
+        target_link_options(
+          ${TARGET}
+            PRIVATE
+            $<$<CONFIG:Release>:/DEBUG>
+            $<$<CONFIG:Release>:/OPT:REF>
+            $<$<CONFIG:Release>:/OPT:ICE>
+            $<$<CONFIG:MinSizeRel>:/DEBUG>
+            $<$<CONFIG:MinSizeRel>:/OPT:REF>
+            $<$<CONFIG:MinSizeRel>:/OPT:ICE>
+        )
+    else()
+        target_compile_options(
+            ${TARGET}
+            PRIVATE
+            -Wall
+            -Wextra
+            -pedantic
+            -Werror
+            -g
+        )
+
+        target_compile_options(
+            ${TARGET}
+            PRIVATE
+            $<$<CONFIG:Debug>:-O0>
+            $<$<CONFIG:Release>:-O3>
+            $<$<CONFIG:RelWithDebInfo>:-O2>
+            $<$<CONFIG:MinSizeRel>:-Os>
+        )
+    endif()
+
+    target_compile_definitions(
+        ${TARGET}
+        PRIVATE
+        $<$<CONFIG:Release>:NDEBUG>
+        $<$<CONFIG:RelWithDebInfo>:NDEBUG>
+        $<$<CONFIG:MinSizeRel>:NDEBUG>
+        $<$<CONFIG:Debug>:DEBUG>
     )
-  endif()
+
+    _setup_sanitizer(${TARGET})
 endfunction()
