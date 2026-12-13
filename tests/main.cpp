@@ -20,12 +20,13 @@ int main()
 
     std::cout << "Duration: " << duration.count() << " ms" << std::endl;
 
-    if (int failed = probare::testing.failed.load() != 0) {
+    const int failed = probare::testing.failed.load();
+    if (failed != 0) {
         std::cout << "[ERROR] Had " << failed << " unexpected failing tests"
                   << std::endl;
     }
-
-    if (int passed = probare::testing.passed.load() != 775) {
+    const int passed = probare::testing.passed.load();
+    if (passed != 775) {
         std::cout << "[ERROR] Expected 775 tests to pass" << std::endl;
         std::cout << "[ERROR] Passed test " << passed << std::endl;
     }

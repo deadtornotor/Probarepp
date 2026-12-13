@@ -53,10 +53,10 @@ function(project_setup_target_compiler_options TARGET)
             PRIVATE
             $<$<CONFIG:Release>:/DEBUG>
             $<$<CONFIG:Release>:/OPT:REF>
-            $<$<CONFIG:Release>:/OPT:ICE>
+            $<$<CONFIG:Release>:/OPT:ICF>
             $<$<CONFIG:MinSizeRel>:/DEBUG>
             $<$<CONFIG:MinSizeRel>:/OPT:REF>
-            $<$<CONFIG:MinSizeRel>:/OPT:ICE>
+            $<$<CONFIG:MinSizeRel>:/OPT:ICF>
         )
     else()
         target_compile_options(

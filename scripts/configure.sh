@@ -88,7 +88,7 @@ if ((${#SANITIZERS[@]})); then
     SAN_FLAGS="$(IFS=,; echo "${SANITIZERS[*]}")"
 
     CMAKE_ARGS+=(
-        "-DHML_SANITIZER=${SAN_FLAGS}"
+        "-DPROBAREPP_SANITIZER=${SAN_FLAGS}"
     )
 fi
 
