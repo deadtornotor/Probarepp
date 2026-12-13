@@ -52,6 +52,7 @@ include(ProjectOptions)
 include(ProjectSettings)
 include(CompilerOptions)
 include(ProjectGit)
+include(ProbareTest)
 
 # ====================================================================
 # Default out directories
@@ -79,7 +80,7 @@ file(GLOB_RECURSE SRC_FILES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.[ch]"
 )
 
-# main.cpp belongs to the standalone executable, not the library
+# main.cpp belongs to the probarepp_main library, not the probarepp library
 list(FILTER SRC_FILES EXCLUDE REGEX ".*/src/main\\.cpp$")
 
 file(GLOB_RECURSE INCLUDE_FILES CONFIGURE_DEPENDS
@@ -98,7 +99,7 @@ add_library(
     "${CMAKE_CURRENT_SOURCE_DIR}/include/probare"
 )
 
-project_setup_target_compiler_options(${PROJECT_NAME})
+probare_setup_target_compiler_options(${PROJECT_NAME})
 
 # Mark the header as a public interface
 target_include_directories(${PROJECT_NAME}
@@ -110,19 +111,19 @@ target_include_directories(${PROJECT_NAME}
 )
 
 # ====================================================================
-# Main executable
+# Main library
 # ====================================================================
 
 set(MAIN_PROJECT_NAME "${PROJECT_NAME}_main")
 
-add_executable(
+add_library(
     ${MAIN_PROJECT_NAME}
     "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp"
 )
 
 target_link_libraries(${MAIN_PROJECT_NAME} PRIVATE ${PROJECT_NAME})
 
-project_setup_target_compiler_options(${MAIN_PROJECT_NAME})
+probare_setup_target_compiler_options(${MAIN_PROJECT_NAME})
 
 # ====================================================================
 # Unity
@@ -149,21 +150,11 @@ endif()
 if(${PROJECT}_TEST)
     enable_testing()
 
-    file(GLOB_RECURSE TEST_SRC_FILES CONFIGURE_DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.[ch]pp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.[ch]"
-    )
-
     set(TEST_PROJECT_NAME "${PROJECT_NAME}_test")
-
-    add_executable(
+    create_probare_test(
         ${TEST_PROJECT_NAME}
-        ${TEST_SRC_FILES}
+        DIR "tests"
     )
-
-    target_link_libraries(${TEST_PROJECT_NAME} PRIVATE ${PROJECT_NAME})
-
-    project_setup_target_compiler_options(${TEST_PROJECT_NAME})
 endif()
 
 # ====================================================================
@@ -172,6 +163,14 @@ endif()
 
 install(
     TARGETS ${PROJECT_NAME}
+    EXPORT ${PROJECT_NAME}Targets
+
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+install(
+    TARGETS ${MAIN_PROJECT_NAME}
     EXPORT ${PROJECT_NAME}Targets
 
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
@@ -192,4 +191,11 @@ install(
         PATTERN "probare"
         PATTERN "*.hpp"
         PATTERN "*.h"
+)
+
+install(
+    FILES
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ProbareTest.cmake"
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CompilerOptions.cmake"
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
 )

@@ -22,7 +22,7 @@ function(_setup_sanitizer TARGET)
     )
 endfunction()
 
-function(project_setup_target_compiler_options TARGET)
+function(probare_setup_target_compiler_options TARGET)
 
     set_target_properties(${TARGET}
         PROPERTIES
