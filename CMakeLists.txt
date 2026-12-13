@@ -79,6 +79,9 @@ file(GLOB_RECURSE SRC_FILES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.[ch]"
 )
 
+# main.cpp belongs to the standalone executable, not the library
+list(FILTER SRC_FILES EXCLUDE REGEX ".*/src/main\\.cpp$")
+
 file(GLOB_RECURSE INCLUDE_FILES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/include/*.[ch]pp"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/*.[ch]"
@@ -105,6 +108,21 @@ target_include_directories(${PROJECT_NAME}
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
+
+# ====================================================================
+# Main executable
+# ====================================================================
+
+set(MAIN_PROJECT_NAME "${PROJECT_NAME}_main")
+
+add_executable(
+    ${MAIN_PROJECT_NAME}
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp"
+)
+
+target_link_libraries(${MAIN_PROJECT_NAME} PRIVATE ${PROJECT_NAME})
+
+project_setup_target_compiler_options(${MAIN_PROJECT_NAME})
 
 # ====================================================================
 # Unity

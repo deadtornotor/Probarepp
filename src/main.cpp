@@ -1,4 +1,4 @@
-#pragma once
+// currently empty, should contain main function eventually
 
 #include "probare"
 #include <chrono>
@@ -9,11 +9,7 @@ int main()
     // Start time
     auto start_time = std::chrono::high_resolution_clock::now();
 
-#ifdef NO_PARALLEL
-    int error_value = probare::run_tests(false);
-#else
     int error_value = probare::run_tests(true);
-#endif
 
     // End time
     auto end_time = std::chrono::high_resolution_clock::now();
