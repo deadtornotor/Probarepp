@@ -8,7 +8,7 @@
 #include "messages.hpp"
 
 #define PROBARE_ERROR(...)                                                     \
-    PROBARE_SCOPE(error_ = true; PROBARE_MESSAGE_ERROR("Error:" __VA_ARGS__);  \
+    PROBARE_SCOPE(error_ = true; PROBARE_MESSAGE_ERROR("Error: " __VA_ARGS__); \
                   PROBARE_DEBUG_BREAK(); return;);
 
 /*

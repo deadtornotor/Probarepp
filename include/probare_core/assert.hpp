@@ -8,7 +8,7 @@
 #include "messages.hpp"
 
 #define PROBARE_WARNING(...)                                                   \
-    PROBARE_SCOPE(warnings_++; PROBARE_MESSAGE("Warning:" __VA_ARGS__);        \
+    PROBARE_SCOPE(warnings_++; PROBARE_MESSAGE("Warning: " __VA_ARGS__);       \
                   PROBARE_DEBUG_BREAK();)
 
 /*
