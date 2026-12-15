@@ -3,4 +3,4 @@
 #define PROBARE_SCOPE(scope_func)                                              \
     do {                                                                       \
         scope_func                                                             \
-    } while (0);
+    } while (0)
