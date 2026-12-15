@@ -1,28 +1,18 @@
 #pragma once
 
-#define ASSERT_THROW(statement, exception_type)                                \
+#define PROBARE_ASSERT_THROW(FAILURE, statement, exception_type)               \
     PROBARE_SCOPE(                                                             \
         bool caught = false;                                                   \
         try { statement; } catch (const exception_type &) {                    \
             caught = true;                                                     \
         } catch (...) {} if (!caught) {                                        \
-            std::ostringstream oss;                                            \
-            oss << "ASSERT_THROW failed: " #statement                          \
-                   " should throw " #exception_type                            \
-                << " at " << __FILE__ << ":" << __LINE__;                      \
-            PROBARE_ERROR(oss)                                                 \
-            PROBARE_FAILED                                                     \
-        } else PROBARE_PASSED)
+            FAILURE("ASSERT_THROW failed: '{}' should throw '{}' at {}:{}",    \
+                    #statement, #exception_type, __FILE__, __LINE__);          \
+        })
 
-#define ASSERT_NO_THROW(statement)                                             \
+#define PROBARE_ASSERT_NO_THROW(FAILURE, statement)                            \
     PROBARE_SCOPE(                                                             \
-        try {                                                                  \
-            statement;                                                         \
-            PROBARE_PASSED                                                     \
-        } catch (...) {                                                        \
-            std::ostringstream oss;                                            \
-            oss << "ASSERT_NO_THROW failed: " #statement " should not throw"   \
-                << " at " << __FILE__ << ":" << __LINE__;                      \
-            PROBARE_ERROR(oss)                                                 \
-            PROBARE_FAILED                                                     \
+        try { statement; } catch (...) {                                       \
+            FAILURE("ASSERT_NO_THROW failed: '{}' should not throw at {}:{}",  \
+                    #statement, __FILE__, __LINE__);                           \
         })

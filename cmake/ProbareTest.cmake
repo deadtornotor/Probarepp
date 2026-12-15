@@ -42,7 +42,6 @@ endfunction()
 # Applies the project compiler options to an existing target, links it
 # against probarepp and registers it as a CTest test. With MAIN it also
 # links against the probarepp_main library.
-
 function(add_probare_test TARGET)
     cmake_parse_arguments(
         PROBARE_ADD_TEST
@@ -67,7 +66,6 @@ function(add_probare_test TARGET)
         target_link_libraries(${TARGET} PRIVATE ${PROBARE_MAIN_LIBRARY})
     endif()
 
-    enable_testing()
     add_test(NAME ${TARGET} COMMAND ${TARGET})
 endfunction()
 

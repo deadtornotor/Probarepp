@@ -1,8 +1,5 @@
 #pragma once
 
-#include "probare_core/data.hpp"
-#include "probare_core/test.hpp"
-
-#include "probare_core/equal.hpp"
-#include "probare_core/logic.hpp"
-#include "probare_core/throw.hpp"
+#include "probare_core/tests.hpp"
+#include "probare_core/assert.hpp"
+#include "probare_core/require.hpp"

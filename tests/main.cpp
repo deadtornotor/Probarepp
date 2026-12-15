@@ -1,15 +1,22 @@
+#include <cstdint>
 #include <probare>
+#include <probare_core/run.hpp>
 
 #include <chrono>
 #include <iostream>
 #include <ostream>
+
+inline constexpr uint64_t expected_errors{0};
+inline constexpr uint64_t expected_warnings{0};
+inline constexpr uint64_t expected_success{5};
 
 int main()
 {
     // Start time
     auto start_time = std::chrono::high_resolution_clock::now();
 
-    int error_value = probare::run_tests(true);
+    probare::TestStats stats;
+    probare::run_tests(stats, true);
 
     // End time
     auto end_time = std::chrono::high_resolution_clock::now();
@@ -18,20 +25,31 @@ int main()
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(
         end_time - start_time);
 
-    std::cout << "Duration: " << duration.count() << " ms" << std::endl;
+    int exit{};
 
-    const int failed = probare::testing.failed.load();
-    if (failed != 0) {
-        std::cout << "[ERROR] Had " << failed << " unexpected failing tests"
-                  << std::endl;
+    std::cout << '\n';
+    if (stats.success != expected_success) {
+        std::cout << "[ERROR   ] Expected 775 tests to pass" << std::endl;
+        std::cout << "[ERROR   ] Passed test " << stats.success << std::endl;
+        exit = -3;
     }
-    const int passed = probare::testing.passed.load();
-    if (passed != 775) {
-        std::cout << "[ERROR] Expected 775 tests to pass" << std::endl;
-        std::cout << "[ERROR] Passed test " << passed << std::endl;
+    if (stats.warnings != expected_warnings) {
+        std::cout << "[ERROR   ] Had " << stats.error
+                  << " unexpected failing tests" << std::endl;
+        exit = -2;
     }
+    if (stats.error != expected_errors) {
+        std::cout << "[ERROR   ] Had " << stats.error
+                  << " unexpected failing tests" << std::endl;
+        exit = -1;
+    }
+    std::cout << "\n=== Summary ===\n";
+    std::cout << "[SUCCESS ] " << stats.success << '\n';
+    std::cout << "[WARNINGS] " << stats.warnings << '\n';
+    std::cout << "[ERRORS  ] " << stats.error << '\n';
+    std::cout << "[DURATION] " << duration.count() << " ms" << std::endl;
 
-    return error_value;
+    return exit;
 }
 
 TEST(self_test_sample)

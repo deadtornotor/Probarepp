@@ -1,0 +1,48 @@
+#pragma once
+
+#include "equal.hpp"
+#include "logic.hpp"
+#include "throw.hpp"
+
+#include "messages.hpp"
+
+#define PROBARE_WARNING(...)                                                   \
+    warnings_++;                                                               \
+    PROBARE_MESSAGE("Warning:" __VA_ARGS__)
+
+/*
+ * Equals
+ */
+
+#define ASSERT_TRUE(condition) PROBARE_ASSERT_TRUE(PROBARE_WARNING, condition)
+#define ASSERT_FALSE(condition) PROBARE_ASSERT_FALSE(PROBARE_WARNING, condition)
+
+#define ASSERT_FLOAT_EQ(expected, actual, epsilon)                             \
+    PROBARE_ASSERT_FLOAT_EQ(PROBARE_WARNING, expected, actual, epsilon)
+
+#define ASSERT_STR_EQ(expected, actual)                                        \
+    PROBARE_ASSERT_STR_EQ(PROBARE_WARNING, expected, actual)
+#define ASSERT_MATCH(str, pattern)                                             \
+    PROBARE_ASSERT_MATCH(PROBARE_WARNING, str, pattern)
+
+/*
+ * Logic
+ */
+
+#define ASSERT_EQ(expected, actual)                                            \
+    PROBARE_ASSERT_EQ(PROBARE_WARNING, expected, actual);
+#define ASSERT_NEQ(expected, actual)                                           \
+    PROBARE_ASSERT_NEQ(PROBARE_WARNING, expected, actual);
+#define ASSERT_GT(a, b) PROBARE_ASSERT_GT(PROBARE_WARNING, a, b);
+#define ASSERT_LT(a, b) PROBARE_ASSERT_LT(PROBARE_WARNING, a, b);
+
+#define ASSERT_GT_EQ(a, b) PROBARE_ASSERT_GT_EQ(PROBARE_WARNING, a, b);
+#define ASSERT_LT_EQ(a, b) PROBARE_ASSERT_LT_EQ(PROBARE_WARNING, a, b);
+
+/*
+ * Throws
+ */
+#define ASSERT_THROW(statement, exception_type)                                \
+    PROBARE_ASSERT_THROW(PROBARE_WARNING, statement, exception_type);
+#define ASSERT_NO_THROW(statement)                                             \
+    PROBARE_ASSERT_NO_THROW(PROBARE_WARNING, statement);

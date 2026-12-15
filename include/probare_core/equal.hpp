@@ -1,60 +1,45 @@
 #pragma once
 
-#include "common.hpp"
+#include "scope.hpp"
 
-#define ASSERT_TRUE(condition)                                                 \
+#include <cmath>
+#include <regex>
+#include <string>
+
+#define PROBARE_ASSERT_TRUE(FAILURE, condition)                                \
     PROBARE_SCOPE(if (!(condition)) {                                          \
-        std::ostringstream oss;                                                \
-        oss << "ASSERT_TRUE failed: " #condition << " at " << __FILE__ << ":"  \
-            << __LINE__;                                                       \
-        PROBARE_ERROR(oss)                                                     \
-        PROBARE_FAILED;                                                        \
-    } else PROBARE_PASSED)
+        FAILURE("ASSERT_TRUE failed: '{}' at {}:{}", #condition, __FILE__,     \
+                __LINE__);                                                     \
+    })
 
-#define ASSERT_FALSE(condition)                                                \
+#define PROBARE_ASSERT_FALSE(FAILURE, condition)                               \
     PROBARE_SCOPE(if ((condition)) {                                           \
-        std::ostringstream oss;                                                \
-        oss << "ASSERT_FALSE failed: " #condition << " at " << __FILE__ << ":" \
-            << __LINE__;                                                       \
-        PROBARE_ERROR(oss)                                                     \
-        PROBARE_FAILED;                                                        \
-    } else PROBARE_PASSED)
+        FAILURE("ASSERT_FALSE failed: '{}' at {}:{}", #condition, __FILE__,    \
+                __LINE__);                                                     \
+    })
 
-#define ASSERT_FLOAT_EQ(expected, actual, epsilon)                             \
-    PROBARE_SCOPE(double e = (expected); double a = (actual);                  \
-                  double diff = std::fabs(e - a); if (diff > (epsilon)) {      \
-                      std::ostringstream oss;                                  \
-                      oss << "ASSERT_FLOAT_EQ failed: |" #expected             \
-                             " - " #actual "| < " #epsilon                     \
-                          << std::endl                                         \
-                          << "  Expected: " << e << std::endl                  \
-                          << "  Actual: " << a << std::endl                    \
-                          << "  Diff: " << diff << " at " << __FILE__ << ":"   \
-                          << __LINE__;                                         \
-                      PROBARE_ERROR(oss)                                       \
-                      PROBARE_FAILED;                                          \
-                  } else PROBARE_PASSED)
+#define PROBARE_ASSERT_FLOAT_EQ(FAILURE, expected, actual, epsilon)            \
+    PROBARE_SCOPE(                                                             \
+        double e = (expected); double a = (actual);                            \
+        double diff = std::fabs(e - a); if (diff > (epsilon)) {                \
+            FAILURE("ASSERT_FLOAT_EQ failed: | '{}' - '{}' < '{}' at {}:{}\n"  \
+                    "\tExpected: '{}'\n\tActual: '{}'\n\tDiff: '{}' ",         \
+                    #expected, #actual, #epsilon, __FILE__, __LINE__, e, a,    \
+                    diff);                                                     \
+        })
 
-#define ASSERT_STR_EQ(expected, actual)                                        \
-    PROBARE_SCOPE(std::string e = (expected); std::string a = (actual);        \
-                  if (e != a) {                                                \
-                      std::ostringstream oss;                                  \
-                      oss << "ASSERT_STR_EQ failed: " #expected " == " #actual \
-                          << std::endl                                         \
-                          << "  Expected: \"" << e << "\"" << std::endl        \
-                          << "  Actual: \"" << a << "\""                       \
-                          << " at " << __FILE__ << ":" << __LINE__;            \
-                      PROBARE_ERROR(oss)                                       \
-                      PROBARE_FAILED;                                          \
-                  } else PROBARE_PASSED)
+#define PROBARE_ASSERT_STR_EQ(FAILURE, expected, actual)                       \
+    PROBARE_SCOPE(                                                             \
+        std::string e = (expected); std::string a = (actual); if (e != a) {    \
+            FAILURE("ASSERT_FLOAT_EQ failed: '{}' == '{}' at {}:{}\n"          \
+                    "\tExpected: '{}'\n\tActual: '{}'",                        \
+                    #expected, #actual, __FILE__, __LINE__, e, a);             \
+        })
 
-#define ASSERT_MATCH(str, pattern)                                             \
+#define PROBARE_ASSERT_MATCH(FAILURE, str, pattern)                            \
     PROBARE_SCOPE(std::string s = (str); std::regex r(pattern);                \
                   if (!std::regex_match(s, r)) {                               \
-                      std::ostringstream oss;                                  \
-                      oss << "ASSERT_MATCH failed: \"" << s                    \
-                          << "\" does not match regex \"" << #pattern << "\""  \
-                          << " at " << __FILE__ << ":" << __LINE__;            \
-                      PROBARE_ERROR(oss)                                       \
-                      PROBARE_FAILED;                                          \
-                  } else PROBARE_PASSED)
+                      FAILURE("ASSERT_MATCH failed: '{}' does not "            \
+                              "match regex '{}' at {}:{}",                     \
+                              s, #pattern, __FILE__, __LINE__);                \
+                  })

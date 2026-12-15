@@ -1,77 +1,45 @@
 #pragma once
 
-#include "common.hpp"
+#include "scope.hpp"
 
-#define ASSERT_EQ(expected, actual)                                            \
-    PROBARE_SCOPE(                                                             \
-        auto e = (expected); auto a = (actual); static_assert(                 \
-            probare::IsStreamable<decltype(e)>::value,                         \
-            "ASSERT_EQ: expected value is not streamable to std::ostream");    \
-        static_assert(                                                         \
-            probare::IsStreamable<decltype(a)>::value,                         \
-            "ASSERT_EQ: actual value is not streamable to std::ostream");      \
-        if (e != a) {                                                          \
-            std::ostringstream oss;                                            \
-            oss << "ASSERT_EQ failed: " #expected " == " #actual << std::endl  \
-                << "  Expected: " << e << std::endl                            \
-                << "  Actual: " << a << " at " << __FILE__ << ":" << __LINE__; \
-            PROBARE_ERROR(oss)                                                 \
-            PROBARE_FAILED                                                     \
-        } else PROBARE_PASSED)
+#define PROBARE_ASSERT_EQ(FAILURE, expected, actual)                           \
+    PROBARE_SCOPE(auto e = (expected); auto a = (actual); if (e != a) {        \
+        FAILURE("ASSERT_EQ failed: '{}' == '{}' at {}:{}\n"                    \
+                "\tExpected: '{}'\n\tActual: '{}'",                            \
+                #expected, #actual, __FILE__, __LINE__, e, a);                 \
+    })
 
-#define ASSERT_NEQ(expected, actual)                                           \
-    PROBARE_SCOPE(                                                             \
-        auto e = (expected); auto a = (actual); static_assert(                 \
-            probare::IsStreamable<decltype(e)>::value,                         \
-            "ASSERT_NEQ: expected value is not streamable to std::ostream");   \
-        static_assert(                                                         \
-            probare::IsStreamable<decltype(a)>::value,                         \
-            "ASSERT_NEQ: actual value is not streamable to std::ostream");     \
-        if (e == a) {                                                          \
-            std::ostringstream oss;                                            \
-            oss << "ASSERT_NEQ failed: " #expected " != " #actual << std::endl \
-                << "  Both were: " << a << " at " << __FILE__ << ":"           \
-                << __LINE__;                                                   \
-            PROBARE_ERROR(oss)                                                 \
-            PROBARE_FAILED                                                     \
-        } else PROBARE_PASSED)
+#define PROBARE_ASSERT_NEQ(FAILURE, expected, actual)                          \
+    PROBARE_SCOPE(auto e = (expected); auto a = (actual); if (e == a) {        \
+        FAILURE("ASSERT_NEQ failed: '{}' != '{}' at {}:{}\n"                   \
+                "\tValues: '{}' | '{}'",                                       \
+                #expected, #actual, __FILE__, __LINE__, e, a);                 \
+    })
 
-#define ASSERT_GT(a, b)                                                        \
+#define PROBARE_ASSERT_GT(FAILURE, a, b)                                       \
     PROBARE_SCOPE(if (!((a) > (b))) {                                          \
-        std::ostringstream oss;                                                \
-        oss << "ASSERT_GT failed: " #a " > " #b << std::endl                   \
-            << "  a: " << a << std::endl                                       \
-            << "  b: " << #b << " at " << __FILE__ << ":" << __LINE__;         \
-        PROBARE_ERROR(oss)                                                     \
-        PROBARE_FAILED                                                         \
-    } else PROBARE_PASSED)
+        FAILURE("ASSERT_GT failed: '{}' > '{}' at {}:{}\n"                     \
+                "\ta: '{}'\n",                                                 \
+                "\tb: '{}'", #a, #b, __FILE__, __LINE__, a, b);                \
+    })
 
-#define ASSERT_LT(a, b)                                                        \
+#define PROBARE_ASSERT_LT(FAILURE, a, b)                                       \
     PROBARE_SCOPE(if (!((a) < (b))) {                                          \
-        std::ostringstream oss;                                                \
-        oss << "ASSERT_LT failed: " #a " < " #b << std::endl                   \
-            << "  a: " << #a << std::endl                                      \
-            << "  b: " << #b << " at " << __FILE__ << ":" << __LINE__;         \
-        PROBARE_ERROR(oss)                                                     \
-        PROBARE_FAILED                                                         \
-    } else PROBARE_PASSED)
+        FAILURE("ASSERT_LT failed: '{}' < '{}' at {}:{}\n"                     \
+                "\ta: '{}'\n",                                                 \
+                "\tb: '{}'", #a, #b, __FILE__, __LINE__, a, b);                \
+    })
 
-#define ASSERT_GT_EQ(a, b)                                                     \
+#define PROBARE_ASSERT_GT_EQ(FAILURE, a, b)                                    \
     PROBARE_SCOPE(if (!((a) >= (b))) {                                         \
-        std::ostringstream oss;                                                \
-        oss << "ASSERT_GT_EQ failed: " #a " >= " #b << std::endl               \
-            << "  a: " << #a << std::endl                                      \
-            << "  b: " << #b << " at " << __FILE__ << ":" << __LINE__;         \
-        PROBARE_ERROR(oss)                                                     \
-        PROBARE_FAILED                                                         \
-    } else PROBARE_PASSED)
+        FAILURE("ASSERT_GT_EQ failed: '{}' >= '{}' at {}:{}\n"                 \
+                "\ta: '{}'\n",                                                 \
+                "\tb: '{}'", #a, #b, __FILE__, __LINE__, a, b);                \
+    })
 
-#define ASSERT_LT_EQ(a, b)                                                     \
+#define PROBARE_ASSERT_LT_EQ(FAILURE, a, b)                                    \
     PROBARE_SCOPE(if (!((a) <= (b))) {                                         \
-        std::ostringstream oss;                                                \
-        oss << "ASSERT_LT_EQ failed: " #a " <= " #b << std::endl               \
-            << "  a: " << #a << std::endl                                      \
-            << "  b: " << #b << " at " << __FILE__ << ":" << __LINE__;         \
-        PROBARE_ERROR(oss)                                                     \
-        PROBARE_FAILED                                                         \
-    } else PROBARE_PASSED)
+        FAILURE("ASSERT_LT_EQ failed: '{}' <= '{}' at {}:{}\n"                 \
+                "\ta: '{}'\n",                                                 \
+                "\tb: '{}'", #a, #b, __FILE__, __LINE__, a, b);                \
+    })
