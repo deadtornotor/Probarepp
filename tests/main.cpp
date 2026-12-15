@@ -6,9 +6,9 @@
 #include <iostream>
 #include <ostream>
 
-inline constexpr uint64_t expected_errors{0};
-inline constexpr uint64_t expected_warnings{0};
-inline constexpr uint64_t expected_success{5};
+inline constexpr uint64_t expected_errors{15};
+inline constexpr uint64_t expected_warnings{17};
+inline constexpr uint64_t expected_success{10};
 
 int main()
 {
@@ -28,28 +28,28 @@ int main()
     int exit{};
 
     if (stats.success != expected_success) {
-        std::cout << "\n[ERROR   ] Expected " << expected_success
+        std::cout << "\n[ERROR]         Expected " << expected_success
                   << " tests to pass\n";
-        std::cout << "[ERROR   ] Passed " << stats.success << " tests\n";
+        std::cout << "[ERROR]         Passed " << stats.success << " tests\n";
         exit = -3;
     }
     if (stats.warnings != expected_warnings) {
-        std::cout << "\n[ERROR   ] Expected " << expected_warnings
+        std::cout << "\n[ERROR]         Expected " << expected_warnings
                   << " warnings\n";
-        std::cout << "[ERROR   ] Had " << stats.warnings << " warnings\n";
+        std::cout << "[ERROR]         Had " << stats.warnings << " warnings\n";
         exit = -2;
     }
     if (stats.error != expected_errors) {
-        std::cout << "\n[ERROR   ] Expected " << expected_errors
+        std::cout << "\n[ERROR]         Expected " << expected_errors
                   << " fails to error\n";
-        std::cout << "[ERROR   ] Had " << stats.error << " tests error\n";
+        std::cout << "[ERROR]         " << stats.error << " tests error\n";
         exit = -1;
     }
     std::cout << "\n=== Summary ===\n";
-    std::cout << "[SUCCESS ] " << stats.success << '\n';
-    std::cout << "[WARNINGS] " << stats.warnings << '\n';
-    std::cout << "[ERRORS  ] " << stats.error << '\n';
-    std::cout << "[DURATION] " << duration.count() << " ms" << std::endl;
+    std::cout << "[SUCCESS]  ---- " << stats.success << '\n';
+    std::cout << "[WARNINGS] ---- " << stats.warnings << '\n';
+    std::cout << "[ERRORS]   ---- " << stats.error << '\n';
+    std::cout << "[DURATION] ---- " << duration.count() << " ms" << std::endl;
 
     return exit;
 }
