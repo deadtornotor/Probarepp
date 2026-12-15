@@ -1,5 +1,3 @@
-// currently empty, should contain main function eventually
-
 #include "probare_core/run.hpp"
 
 #include <chrono>

@@ -19,27 +19,31 @@
 #define PROBARE_ASSERT_GT(FAILURE, a, b)                                       \
     PROBARE_SCOPE(if (!((a) > (b))) {                                          \
         FAILURE("ASSERT_GT failed: '{}' > '{}' at {}:{}\n"                     \
-                "\ta: '{}'\n",                                                 \
-                "\tb: '{}'", #a, #b, __FILE__, __LINE__, a, b);                \
+                "\ta: '{}'\n"                                                  \
+                "\tb: '{}'",                                                   \
+                #a, #b, __FILE__, __LINE__, a, b);                             \
     })
 
 #define PROBARE_ASSERT_LT(FAILURE, a, b)                                       \
     PROBARE_SCOPE(if (!((a) < (b))) {                                          \
         FAILURE("ASSERT_LT failed: '{}' < '{}' at {}:{}\n"                     \
-                "\ta: '{}'\n",                                                 \
-                "\tb: '{}'", #a, #b, __FILE__, __LINE__, a, b);                \
+                "\ta: '{}'\n"                                                  \
+                "\tb: '{}'",                                                   \
+                #a, #b, __FILE__, __LINE__, a, b);                             \
     })
 
 #define PROBARE_ASSERT_GT_EQ(FAILURE, a, b)                                    \
     PROBARE_SCOPE(if (!((a) >= (b))) {                                         \
         FAILURE("ASSERT_GT_EQ failed: '{}' >= '{}' at {}:{}\n"                 \
-                "\ta: '{}'\n",                                                 \
-                "\tb: '{}'", #a, #b, __FILE__, __LINE__, a, b);                \
+                "\ta: '{}'\n"                                                  \
+                "\tb: '{}'",                                                   \
+                #a, #b, __FILE__, __LINE__, a, b);                             \
     })
 
 #define PROBARE_ASSERT_LT_EQ(FAILURE, a, b)                                    \
     PROBARE_SCOPE(if (!((a) <= (b))) {                                         \
         FAILURE("ASSERT_LT_EQ failed: '{}' <= '{}' at {}:{}\n"                 \
-                "\ta: '{}'\n",                                                 \
-                "\tb: '{}'", #a, #b, __FILE__, __LINE__, a, b);                \
+                "\ta: '{}'\n"                                                  \
+                "\tb: '{}'",                                                   \
+                #a, #b, __FILE__, __LINE__, a, b);                             \
     })

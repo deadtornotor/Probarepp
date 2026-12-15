@@ -19,7 +19,7 @@
 #define REQUIRE_FALSE(condition) PROBARE_ASSERT_FALSE(PROBARE_ERROR, condition)
 
 #define REQUIRE_FLOAT_EQ(expected, actual, epsilon)                            \
-    PROBARE_FLOAT_EQ(PROBARE_ERROR, expected, actual, epsilon)
+    PROBARE_ASSERT_FLOAT_EQ(PROBARE_ERROR, expected, actual, epsilon)
 
 #define REQUIRE_STR_EQ(expected, actual)                                       \
     PROBARE_ASSERT_STR_EQ(PROBARE_ERROR, expected, actual)
