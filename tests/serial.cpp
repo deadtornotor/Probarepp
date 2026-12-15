@@ -1,4 +1,3 @@
-#include "probare_core/registry.hpp"
 #include <probare>
 
 TEST_NO_PARALLEL(serial_registration_verification)
@@ -13,5 +12,5 @@ TEST_NO_PARALLEL(serial_registration_verification)
         }
     }
 
-    ASSERT_TRUE(found);
+    REQUIRE_TRUE(found);
 }

@@ -124,6 +124,12 @@ namespace
             stats_.warnings += warnings;
             stats_.error++;
             return;
+        } catch (...) {
+            PROBARE_MESSAGE("[EXCEPTION] {} exited with unknown exception.",
+                            name_);
+            stats_.warnings += warnings;
+            stats_.error++;
+            return;
         }
 
         if (warnings) {

@@ -12,5 +12,5 @@ TEST(parallel_registration_verification)
         }
     }
 
-    ASSERT_TRUE(found);
+    REQUIRE_TRUE(found);
 }
