@@ -1,5 +1,11 @@
 #include "registry.hpp"
 
+#include "messages.hpp"
+
+#include <cstdlib>
+#include <format>
+#include <stdexcept>
+
 using namespace probare;
 
 namespace
@@ -22,8 +28,16 @@ namespace probare
                   TestFunction function_, bool serial_)
     {
         const TestEntryKey key{filename_, name_};
+        TestEntryMap &map = test_map_internal();
+        if (map.contains(key)) {
+            const std::string message{std::format(
+                "{} ({}) signature already registered", name_, filename_)};
+            PROBARE_MESSAGE_ERROR(message);
+            throw std::runtime_error(message);
+        }
+
         const TestEntry entry{function_, serial_};
-        test_map_internal().emplace(key, entry);
+        map.emplace(key, entry);
     }
 
 } // namespace probare
