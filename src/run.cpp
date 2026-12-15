@@ -63,6 +63,7 @@ namespace
             }
         }
 
+        PROBARE_MESSAGE("Running serial tests...");
         // Run Serial tests
         for (const auto &entry : serial_tests) {
             run(stats_, entry.name, entry.func);
@@ -74,6 +75,7 @@ namespace
 
         std::vector<std::jthread> workers;
 
+        PROBARE_MESSAGE("Running parallel tests...");
         const auto worker_func = [&](std::stop_token stop_token_) {
             while (true) {
                 if (stop_token_.stop_requested()) {
@@ -115,17 +117,17 @@ namespace
         uint64_t warnings{};
         bool error{false};
 
-        PROBARE_MESSAGE("[RUNNING ] {}", name_);
+        PROBARE_MESSAGE("[RUNNING      ] {}", name_);
         try {
             func_(warnings, error);
         } catch (const std::exception &ex) {
-            PROBARE_MESSAGE("[EXCEPTION] {} exited with exception: {}", name_,
-                            ex.what());
+            PROBARE_MESSAGE("[  EXCEPTION  ] {} exited with exception: {}",
+                            name_, ex.what());
             stats_.warnings += warnings;
             stats_.error++;
             return;
         } catch (...) {
-            PROBARE_MESSAGE("[EXCEPTION] {} exited with unknown exception.",
+            PROBARE_MESSAGE("[  EXCEPTION  ] {} exited with unknown exception.",
                             name_);
             stats_.warnings += warnings;
             stats_.error++;
@@ -138,12 +140,13 @@ namespace
 
         if (error) {
             stats_.error++;
-            PROBARE_MESSAGE("[ERROR   ] {} exited with error", name_);
+            PROBARE_MESSAGE("[        ERROR] {} exited with error", name_);
             return;
         } else if (warnings) {
-            PROBARE_MESSAGE("[WARNING ] {} finished with warnings", name_);
+            PROBARE_MESSAGE("[   WARNING   ] {} finished with warnings", name_);
             return;
         }
+        PROBARE_MESSAGE("[         DONE] {}", name_);
         stats_.success++;
     }
 } // namespace

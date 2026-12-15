@@ -19,10 +19,10 @@ int main()
         end_time - start_time);
 
     std::cout << "\n=== Summary ===\n";
-    std::cout << "[SUCCESS ] " << stats.success << '\n';
-    std::cout << "[WARNINGS] " << stats.warnings << '\n';
-    std::cout << "[ERRORS  ] " << stats.error << '\n';
-    std::cout << "[DURATION] " << duration.count() << " ms" << std::endl;
+    std::cout << "[SUCCESS]  ---- " << stats.success << '\n';
+    std::cout << "[WARNINGS] ---- " << stats.warnings << '\n';
+    std::cout << "[ERRORS]   ---- " << stats.error << '\n';
+    std::cout << "[DURATION] ---- " << duration.count() << " ms" << std::endl;
     int exit = stats.error ? -1 : (stats.warnings ? -2 : 0);
     return exit;
 }
