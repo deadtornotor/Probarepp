@@ -30,4 +30,4 @@ namespace probare
 
 #define PROBARE_MESSAGE(...) ::probare::send_message(__VA_ARGS__)
 
-#define PROBARE_MESSAGE_ERROR(...) ::probare::send_message(__VA_ARGS__)
+#define PROBARE_MESSAGE_ERROR(...) ::probare::send_error(__VA_ARGS__)

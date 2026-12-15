@@ -1,16 +1,15 @@
-
 #pragma once
 
 #include "equal.hpp"
 #include "logic.hpp"
 #include "throw.hpp"
 
+#include "debug.hpp"
 #include "messages.hpp"
 
 #define PROBARE_ERROR(...)                                                     \
-    error_ = true;                                                             \
-    PROBARE_MESSAGE_ERROR("Error:" __VA_ARGS__);                               \
-    return
+    PROBARE_SCOPE(error_ = true; PROBARE_MESSAGE_ERROR("Error:" __VA_ARGS__);  \
+                  PROBARE_DEBUG_BREAK(); return;);
 
 /*
  * Equals

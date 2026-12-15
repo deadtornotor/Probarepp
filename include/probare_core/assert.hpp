@@ -4,11 +4,12 @@
 #include "logic.hpp"
 #include "throw.hpp"
 
+#include "debug.hpp"
 #include "messages.hpp"
 
 #define PROBARE_WARNING(...)                                                   \
-    warnings_++;                                                               \
-    PROBARE_MESSAGE("Warning:" __VA_ARGS__)
+    PROBARE_SCOPE(warnings_++; PROBARE_MESSAGE("Warning:" __VA_ARGS__);        \
+                  PROBARE_DEBUG_BREAK();)
 
 /*
  * Equals
