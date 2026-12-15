@@ -58,9 +58,9 @@ include(ProbareTest)
 # Default out directories
 # ====================================================================
 
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${${PROJECT_NAME}_DIST_DIR}/${CMAKE_INSTALL_BINDIR}")
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${${PROJECT_NAME}_DIST_DIR}/${CMAKE_INSTALL_LIBDIR}")
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${${PROJECT_NAME}_DIST_DIR}/${CMAKE_INSTALL_LIBDIR}")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${${PROJECT}_DIST_DIR}/${CMAKE_INSTALL_BINDIR}")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${${PROJECT}_DIST_DIR}/${CMAKE_INSTALL_LIBDIR}")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${${PROJECT}_DIST_DIR}/${CMAKE_INSTALL_LIBDIR}")
 
 foreach(CONFIG ${CMAKE_CONFIGURATION_TYPES})
     string(TOUPPER ${CONFIG} CONFIG_UPPER)
@@ -108,6 +108,7 @@ target_include_directories(${PROJECT_NAME}
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
+        "${CMAKE_CURRENT_SOURCE_DIR}/include/probare_core"
 )
 
 # ====================================================================

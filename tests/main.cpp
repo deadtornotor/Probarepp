@@ -27,20 +27,22 @@ int main()
 
     int exit{};
 
-    std::cout << '\n';
     if (stats.success != expected_success) {
-        std::cout << "[ERROR   ] Expected 775 tests to pass" << std::endl;
-        std::cout << "[ERROR   ] Passed test " << stats.success << std::endl;
+        std::cout << "\n[ERROR   ] Expected " << expected_success
+                  << " tests to pass\n";
+        std::cout << "[ERROR   ] Passed " << stats.success << " tests\n";
         exit = -3;
     }
     if (stats.warnings != expected_warnings) {
-        std::cout << "[ERROR   ] Had " << stats.error
-                  << " unexpected failing tests" << std::endl;
+        std::cout << "\n[ERROR   ] Expected " << expected_warnings
+                  << " warnings\n";
+        std::cout << "[ERROR   ] Had " << stats.warnings << " warnings\n";
         exit = -2;
     }
     if (stats.error != expected_errors) {
-        std::cout << "[ERROR   ] Had " << stats.error
-                  << " unexpected failing tests" << std::endl;
+        std::cout << "\n[ERROR   ] Expected " << expected_errors
+                  << " fails to error\n";
+        std::cout << "[ERROR   ] Had " << stats.error << " tests error\n";
         exit = -1;
     }
     std::cout << "\n=== Summary ===\n";
