@@ -48,7 +48,7 @@ namespace
     void run_tests_parallel(TestStats &stats_)
     {
         std::mutex parallel_mutex;
-        std::queue<Entry> parallel_queque;
+        std::queue<Entry> parallel_queue;
         std::vector<Entry> serial_tests;
 
         const TestEntryMap &tests = probare::test_map();
@@ -57,10 +57,15 @@ namespace
 
         for (const auto &[key, entry] : tests) {
             if (!entry.serial) {
-                parallel_queque.push(Entry{key.name, entry.func});
+                parallel_queue.push(Entry{key.name, entry.func});
             } else {
                 serial_tests.emplace_back(key.name, entry.func);
             }
+        }
+
+        // Run Serial tests
+        for (const auto &entry : serial_tests) {
+            run(stats_, entry.name, entry.func);
         }
 
         unsigned int worker_cores = std::thread::hardware_concurrency();
@@ -77,11 +82,11 @@ namespace
                 Entry entry;
                 {
                     std::scoped_lock lock(parallel_mutex);
-                    if (parallel_queque.empty()) {
+                    if (parallel_queue.empty()) {
                         break;
                     }
-                    entry = std::move(parallel_queque.front());
-                    parallel_queque.pop();
+                    entry = std::move(parallel_queue.front());
+                    parallel_queue.pop();
                 }
                 run(stats_, entry.name, entry.func);
             }
@@ -94,10 +99,6 @@ namespace
         for (auto &t : workers) {
             if (t.joinable())
                 t.join();
-        }
-
-        for (const auto &entry : serial_tests) {
-            run(stats_, entry.name, entry.func);
         }
     }
 
