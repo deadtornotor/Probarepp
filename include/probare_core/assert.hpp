@@ -31,19 +31,19 @@
  */
 
 #define ASSERT_EQ(expected, actual)                                            \
-    PROBARE_ASSERT_EQ(PROBARE_WARNING, expected, actual);
+    PROBARE_ASSERT_EQ(PROBARE_WARNING, expected, actual)
 #define ASSERT_NEQ(expected, actual)                                           \
-    PROBARE_ASSERT_NEQ(PROBARE_WARNING, expected, actual);
-#define ASSERT_GT(a, b) PROBARE_ASSERT_GT(PROBARE_WARNING, a, b);
-#define ASSERT_LT(a, b) PROBARE_ASSERT_LT(PROBARE_WARNING, a, b);
+    PROBARE_ASSERT_NEQ(PROBARE_WARNING, expected, actual)
+#define ASSERT_GT(a, b) PROBARE_ASSERT_GT(PROBARE_WARNING, a, b)
+#define ASSERT_LT(a, b) PROBARE_ASSERT_LT(PROBARE_WARNING, a, b)
 
-#define ASSERT_GT_EQ(a, b) PROBARE_ASSERT_GT_EQ(PROBARE_WARNING, a, b);
-#define ASSERT_LT_EQ(a, b) PROBARE_ASSERT_LT_EQ(PROBARE_WARNING, a, b);
+#define ASSERT_GT_EQ(a, b) PROBARE_ASSERT_GT_EQ(PROBARE_WARNING, a, b)
+#define ASSERT_LT_EQ(a, b) PROBARE_ASSERT_LT_EQ(PROBARE_WARNING, a, b)
 
 /*
  * Throws
  */
 #define ASSERT_THROW(statement, exception_type)                                \
-    PROBARE_ASSERT_THROW(PROBARE_WARNING, statement, exception_type);
+    PROBARE_ASSERT_THROW(PROBARE_WARNING, statement, exception_type)
 #define ASSERT_NO_THROW(statement)                                             \
-    PROBARE_ASSERT_NO_THROW(PROBARE_WARNING, statement);
+    PROBARE_ASSERT_NO_THROW(PROBARE_WARNING, statement)

@@ -1,6 +1,6 @@
 #pragma once
 
-#ifndef PROBARE_DEBUG_BREAK
+#ifdef PROBARE_DEBUG
 
 #ifdef _WIN32
 #include <intrin.h>
@@ -11,5 +11,9 @@
 #else
 #define PROBARE_DEBUG_BREAK() ((void)0)
 #endif
+
+#else
+
+#define PROBARE_DEBUG_BREAK()
 
 #endif

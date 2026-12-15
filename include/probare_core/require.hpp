@@ -31,19 +31,19 @@
  */
 
 #define REQUIRE_EQ(expected, actual)                                           \
-    PROBARE_ASSERT_EQ(PROBARE_ERROR, expected, actual);
+    PROBARE_ASSERT_EQ(PROBARE_ERROR, expected, actual)
 #define REQUIRE_NEQ(expected, actual)                                          \
-    PROBARE_ASSERT_NEQ(PROBARE_ERROR, expected, actual);
-#define REQUIRE_GT(a, b) PROBARE_ASSERT_GT(PROBARE_ERROR, a, b);
-#define REQUIRE_LT(a, b) PROBARE_ASSERT_LT(PROBARE_ERROR, a, b);
+    PROBARE_ASSERT_NEQ(PROBARE_ERROR, expected, actual)
+#define REQUIRE_GT(a, b) PROBARE_ASSERT_GT(PROBARE_ERROR, a, b)
+#define REQUIRE_LT(a, b) PROBARE_ASSERT_LT(PROBARE_ERROR, a, b)
 
-#define REQUIRE_GT_EQ(a, b) PROBARE_ASSERT_GT_EQ(PROBARE_ERROR, a, b);
-#define REQUIRE_LT_EQ(a, b) PROBARE_ASSERT_LT_EQ(PROBARE_ERROR, a, b);
+#define REQUIRE_GT_EQ(a, b) PROBARE_ASSERT_GT_EQ(PROBARE_ERROR, a, b)
+#define REQUIRE_LT_EQ(a, b) PROBARE_ASSERT_LT_EQ(PROBARE_ERROR, a, b)
 
 /*
  * Throws
  */
 #define REQUIRE_THROW(statement, exception_type)                               \
-    PROBARE_ASSERT_THROW(PROBARE_ERROR, statement, exception_type);
+    PROBARE_ASSERT_THROW(PROBARE_ERROR, statement, exception_type)
 #define REQUIRE_NO_THROW(statement)                                            \
-    PROBARE_ASSERT_NO_THROW(PROBARE_ERROR, statement);
+    PROBARE_ASSERT_NO_THROW(PROBARE_ERROR, statement)
