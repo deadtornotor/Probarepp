@@ -1,3 +1,4 @@
+#include "probare_core/messages.hpp"
 #include <probare>
 
 TEST(require_true_failure_aborts_test)
@@ -90,4 +91,19 @@ TEST(require_no_throw_failure_aborts_test)
     REQUIRE_NO_THROW(throw std::runtime_error("x"));
     ASSERT_TRUE(false); // must not run
     REQUIRE_EQ(warnings_, 0u);
+}
+
+// HAZARD: REQUIRE_* aborts inside lambda since it uses exceptions
+TEST(hazard_require_in_lambda_does_not_abort_test)
+{
+    bool lambda_completed = false;
+    bool test_continued = false;
+    auto lambda = [&]() {
+        REQUIRE_TRUE(false);
+        lambda_completed = true;
+    };
+    lambda();
+    test_continued = true;
+    ASSERT_TRUE(test_continued);
+    ASSERT_FALSE(lambda_completed);
 }

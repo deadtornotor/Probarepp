@@ -1,5 +1,10 @@
 #include "probare_core/assert.hpp"
+#include "probare_core/messages.hpp"
 #include <probare>
+
+#include <cmath>
+#include <limits>
+#include <regex>
 
 TEST(assert_true_failure_records_warning)
 {
@@ -72,15 +77,12 @@ TEST(assert_str_eq_failure_records_warning)
 
 TEST(assert_match_failure_records_warning)
 {
-    // ASSERT_MATCH uses std::regex_match: the pattern must match the WHOLE
-    // string, a partial match is a failure.
     ASSERT_MATCH("abc", "^xyz$");
     REQUIRE_EQ(warnings_, 1u);
 }
 
 TEST(assert_match_requires_full_match)
 {
-    // "123" matches "^\d+$"
     ASSERT_MATCH("123", "^\\d+$");
     REQUIRE_EQ(warnings_, 0u);
 }
@@ -124,5 +126,37 @@ TEST(dangling_else_pattern_compiles)
     else
         ASSERT_EQ(1, 2);
 
+    REQUIRE_EQ(warnings_, 0u);
+}
+
+// Non-finite comparisons follow IEEE equality: NaN != NaN warns, inf == inf
+// passes.
+TEST(assert_float_eq_non_finite_ieee_semantics)
+{
+    const double inf = std::numeric_limits<double>::infinity();
+    ASSERT_FLOAT_EQ(std::nan(""), std::nan(""), 1e-9);
+    ASSERT_FLOAT_EQ(inf, inf, 1e-9);
+    REQUIRE_EQ(warnings_, 1u);
+}
+
+// HAZARD: an invalid regex throws std::regex_error, counted as ERROR, not
+// warning.
+TEST(hazard_match_invalid_regex_throws_regex_error)
+{
+    bool threw = false;
+    try {
+        ASSERT_MATCH("abc", "((");
+    } catch (const std::regex_error &) {
+        threw = true;
+    }
+    ASSERT_TRUE(threw);
+    REQUIRE_EQ(warnings_, 0u);
+}
+
+// HAZARD: ASSERT_THROW uses reference catch, so a base type matches a derived
+// throw.
+TEST(hazard_throw_base_type_catches_derived)
+{
+    ASSERT_THROW(throw std::runtime_error("x"), std::exception);
     REQUIRE_EQ(warnings_, 0u);
 }

@@ -21,7 +21,8 @@
 #define PROBARE_ASSERT_FLOAT_EQ(FAILURE, expected, actual, epsilon)            \
     PROBARE_SCOPE(                                                             \
         double e = (expected); double a = (actual);                            \
-        double diff = std::fabs(e - a); if (diff > (epsilon)) {                \
+        double diff = std::fabs(e - a); if (!(e == a) &&                       \
+                !(diff <= (epsilon))) {                                        \
             FAILURE("ASSERT_FLOAT_EQ failed: | '{}' - '{}' < '{}' at {}:{}\n"  \
                     "\tExpected: '{}'\n\tActual: '{}'\n\tDiff: '{}' ",         \
                     #expected, #actual, #epsilon, __FILE__, __LINE__, e, a,    \

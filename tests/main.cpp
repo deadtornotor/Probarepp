@@ -6,22 +6,18 @@
 #include <iostream>
 #include <ostream>
 
-inline constexpr uint64_t expected_errors{15};
-inline constexpr uint64_t expected_warnings{16};
-inline constexpr uint64_t expected_success{10};
+inline constexpr uint64_t expected_errors{16};
+inline constexpr uint64_t expected_warnings{17};
+inline constexpr uint64_t expected_success{12};
 
 int main()
 {
-    // Start time
     auto start_time = std::chrono::high_resolution_clock::now();
 
     probare::TestStats stats;
     probare::run_tests(stats, true);
 
-    // End time
     auto end_time = std::chrono::high_resolution_clock::now();
-
-    // Duration in milliseconds
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(
         end_time - start_time);
 
@@ -56,7 +52,6 @@ int main()
 
 TEST(self_test_sample)
 {
-    // equal.hpp
     ASSERT_FLOAT_EQ(0.1 + 0.2, 0.3, 1e-9);
     ASSERT_STR_EQ("abc", std::string("abc"));
     ASSERT_MATCH("file_123.txt", "^file_\\d+\\.txt$");
@@ -65,11 +60,9 @@ TEST(self_test_sample)
     ASSERT_TRUE(!false);
     ASSERT_FALSE(!true);
 
-    // logic.hpp
     ASSERT_EQ(5, 2 + 3);
     ASSERT_NEQ(5, 3 + 3);
 
-    // throw.hpp
     ASSERT_THROW(throw std::runtime_error("oops"), std::runtime_error);
     ASSERT_NO_THROW(int x = 42; (void)x;);
 }
