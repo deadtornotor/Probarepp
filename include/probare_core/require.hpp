@@ -5,11 +5,12 @@
 #include "throw.hpp"
 
 #include "debug.hpp"
+#include "failure.hpp"
 #include "messages.hpp"
 
 #define PROBARE_ERROR(...)                                                     \
-    PROBARE_SCOPE(error_ = true; PROBARE_MESSAGE_ERROR("Error: " __VA_ARGS__); \
-                  PROBARE_DEBUG_BREAK(); return;);
+    PROBARE_SCOPE(PROBARE_MESSAGE_ERROR("Error: " __VA_ARGS__);                \
+                  PROBARE_DEBUG_BREAK(); throw ::probare::TestFailure{};);
 
 /*
  * Equals

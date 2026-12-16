@@ -25,7 +25,7 @@ namespace probare
         }
     };
 
-    using TestFunction = std::function<void(uint64_t &warnings_, bool &error_)>;
+    using TestFunction = std::function<void(uint64_t &warnings_)>;
 
     struct TestEntry {
         TestFunction func;

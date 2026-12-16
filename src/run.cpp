@@ -1,4 +1,5 @@
 #include "run.hpp"
+#include "failure.hpp"
 #include "messages.hpp"
 #include "registry.hpp"
 
@@ -13,6 +14,7 @@
 #include <vector>
 
 using probare::TestEntryMap;
+using probare::TestFailure;
 using probare::TestFunction;
 using probare::TestStats;
 
@@ -115,11 +117,15 @@ namespace
     void run(TestStats &stats_, std::string_view name_, TestFunction func_)
     {
         uint64_t warnings{};
-        bool error{false};
 
         PROBARE_MESSAGE("[RUNNING      ] {}", name_);
         try {
-            func_(warnings, error);
+            func_(warnings);
+        } catch (::probare::TestFailure) {
+            stats_.warnings += warnings;
+            stats_.error++;
+            PROBARE_MESSAGE("[        ERROR] {} exited with error", name_);
+            return;
         } catch (const std::exception &ex) {
             PROBARE_MESSAGE("[  EXCEPTION  ] {} exited with exception: {}",
                             name_, ex.what());
@@ -136,13 +142,6 @@ namespace
 
         if (warnings) {
             stats_.warnings += warnings;
-        }
-
-        if (error) {
-            stats_.error++;
-            PROBARE_MESSAGE("[        ERROR] {} exited with error", name_);
-            return;
-        } else if (warnings) {
             PROBARE_MESSAGE("[   WARNING   ] {} finished with warnings", name_);
             return;
         }
