@@ -3,5 +3,5 @@
 #include "probare_core/tests.hpp"
 #include "probare_core/assert.hpp"
 #include "probare_core/require.hpp"
-#
+
 #include "probare_core/run.hpp"

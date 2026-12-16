@@ -51,7 +51,6 @@ include(GNUInstallDirs)
 include(ProjectOptions)
 include(ProjectSettings)
 include(CompilerOptions)
-include(ProjectGit)
 include(ProbareTest)
 
 # ====================================================================

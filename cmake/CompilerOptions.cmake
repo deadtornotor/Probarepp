@@ -79,14 +79,5 @@ function(probare_setup_target_compiler_options TARGET)
         )
     endif()
 
-    target_compile_definitions(
-        ${TARGET}
-        PRIVATE
-        $<$<CONFIG:Release>:NDEBUG>
-        $<$<CONFIG:RelWithDebInfo>:NDEBUG>
-        $<$<CONFIG:MinSizeRel>:NDEBUG>
-        $<$<CONFIG:Debug>:DEBUG>
-    )
-
     _setup_sanitizer(${TARGET})
 endfunction()

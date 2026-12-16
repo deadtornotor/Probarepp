@@ -13,13 +13,13 @@ namespace probare
     void send_message(const std::string &message_)
     {
         std::lock_guard<std::mutex> lock(message_mutex());
-        std::cout << message_ << std::endl;
+        std::cout << message_ << '\n';
     }
 
     void send_error(const std::string &message_)
     {
 
         std::lock_guard<std::mutex> lock(message_mutex());
-        std::cerr << message_ << std::endl;
+        std::cerr << message_ << '\n';
     }
 } // namespace probare
