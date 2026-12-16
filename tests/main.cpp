@@ -7,7 +7,7 @@
 #include <ostream>
 
 inline constexpr uint64_t expected_errors{15};
-inline constexpr uint64_t expected_warnings{17};
+inline constexpr uint64_t expected_warnings{16};
 inline constexpr uint64_t expected_success{10};
 
 int main()
