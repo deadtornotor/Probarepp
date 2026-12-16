@@ -29,7 +29,7 @@ while [[ $# -gt 0 ]]; do
             BUILD_ARGS+=("--config Debug")
             shift
             ;;
-        relwdeb)
+        reldeb)
             BUILD_ARGS+=("--config RelWithDebInfo")
             shift
             ;;
