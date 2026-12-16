@@ -21,8 +21,8 @@
 #define PROBARE_ASSERT_FLOAT_EQ(FAILURE, expected, actual, epsilon)            \
     PROBARE_SCOPE(                                                             \
         double e = (expected); double a = (actual);                            \
-        double diff = std::fabs(e - a); if (!(e == a) &&                       \
-                !(diff <= (epsilon))) {                                        \
+        double diff = std::fabs(e - a);                                        \
+        if (!(e == a) && !(diff <= (epsilon))) {                               \
             FAILURE("ASSERT_FLOAT_EQ failed: | '{}' - '{}' < '{}' at {}:{}\n"  \
                     "\tExpected: '{}'\n\tActual: '{}'\n\tDiff: '{}' ",         \
                     #expected, #actual, #epsilon, __FILE__, __LINE__, e, a,    \
@@ -30,12 +30,12 @@
         })
 
 #define PROBARE_ASSERT_STR_EQ(FAILURE, expected, actual)                       \
-    PROBARE_SCOPE(                                                             \
-        std::string e = (expected); std::string a = (actual); if (e != a) {    \
-            FAILURE("ASSERT_FLOAT_EQ failed: '{}' == '{}' at {}:{}\n"          \
-                    "\tExpected: '{}'\n\tActual: '{}'",                        \
-                    #expected, #actual, __FILE__, __LINE__, e, a);             \
-        })
+    PROBARE_SCOPE(std::string e = (expected); std::string a = (actual);        \
+                  if (e != a) {                                                \
+                      FAILURE("ASSERT_STR_EQ failed: '{}' == '{}' at {}:{}\n"  \
+                              "\tExpected: '{}'\n\tActual: '{}'",              \
+                              #expected, #actual, __FILE__, __LINE__, e, a);   \
+                  })
 
 #define PROBARE_ASSERT_MATCH(FAILURE, str, pattern)                            \
     PROBARE_SCOPE(std::string s = (str); std::regex r(pattern);                \
