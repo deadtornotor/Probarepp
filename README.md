@@ -65,7 +65,7 @@ probarepp and ctest:
 create_probare_test(my_app_tests DIR tests)
 ```
 
-An explicit file list can be given with `SOURCES`, `DIR` and `SOURCES` can be
+An explicit file list can be given with `SOURCES`. `DIR` and `SOURCES` can be
 combined, and at least one of the two is required:
 
 ```cmake
