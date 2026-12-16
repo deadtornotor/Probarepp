@@ -21,7 +21,7 @@ You can pull Probarepp into your project with FetchContent:
 include(FetchContent)
 
 FetchContent_Declare(probarepp
-    GIT_REPOSITORY https://gitlab.deadtornotor.cc/deadtornotor/probare.git
+    GIT_REPOSITORY https://github.com/deadtornotor/Probarepp.git
     GIT_TAG        main
 )
 
@@ -65,6 +65,14 @@ probarepp and ctest:
 create_probare_test(my_app_tests DIR tests)
 ```
 
+An explicit file list can be given with `SOURCES`, `DIR` and `SOURCES` can be
+combined, and at least one of the two is required:
+
+```cmake
+create_probare_test(my_app_tests SOURCES tests/a.cpp tests/b.cpp)
+create_probare_test(my_app_tests DIR tests SOURCES tests/extra.cpp)
+```
+
 With the `MAIN` keyword it also links `probarepp_main`, giving you the ready
 made entrypoint:
 
@@ -81,6 +89,12 @@ add_probare_test(my_tests)          # or add_probare_test(my_tests MAIN)
 
 > `add_probare_test` applies the project compiler options, links probarepp (and
 > probarepp_main with `MAIN`) and registers the target with ctest.
+
+> ctest only picks up tests from directories where `enable_testing()` has been
+> called. Probarepp calls it in its own directory (when `PROBAREPP_TEST` is ON),
+> but that does not cover your project: call `enable_testing()` in your
+> top-level `CMakeLists.txt` if you want `ctest` to run your probarepp test
+> targets.
 
 ## Macros
 
