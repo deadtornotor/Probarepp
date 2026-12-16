@@ -23,6 +23,6 @@ int main()
     std::cout << "[WARNINGS] ---- " << stats.warnings << '\n';
     std::cout << "[ERRORS]   ---- " << stats.error << '\n';
     std::cout << "[DURATION] ---- " << duration.count() << " ms" << std::endl;
-    int exit = stats.error ? -1 : (stats.warnings ? -2 : 0);
-    return exit;
+    int exit_code = stats.error ? -1 : (stats.warnings ? -2 : 0);
+    return exit_code;
 }

@@ -25,25 +25,25 @@ int main()
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(
         end_time - start_time);
 
-    int exit{};
+    int exit_code{};
 
     if (stats.success != expected_success) {
         std::cout << "\n[ERROR]         Expected " << expected_success
                   << " tests to pass\n";
         std::cout << "[ERROR]         Passed " << stats.success << " tests\n";
-        exit = -3;
+        exit_code = -3;
     }
     if (stats.warnings != expected_warnings) {
         std::cout << "\n[ERROR]         Expected " << expected_warnings
                   << " warnings\n";
         std::cout << "[ERROR]         Had " << stats.warnings << " warnings\n";
-        exit = -2;
+        exit_code = -2;
     }
     if (stats.error != expected_errors) {
         std::cout << "\n[ERROR]         Expected " << expected_errors
                   << " fails to error\n";
         std::cout << "[ERROR]         " << stats.error << " tests error\n";
-        exit = -1;
+        exit_code = -1;
     }
     std::cout << "\n=== Summary ===\n";
     std::cout << "[SUCCESS]  ---- " << stats.success << '\n';
@@ -51,7 +51,7 @@ int main()
     std::cout << "[ERRORS]   ---- " << stats.error << '\n';
     std::cout << "[DURATION] ---- " << duration.count() << " ms" << std::endl;
 
-    return exit;
+    return exit_code;
 }
 
 TEST(self_test_sample)
