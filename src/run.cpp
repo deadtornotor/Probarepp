@@ -122,8 +122,6 @@ namespace
     void run_tests_serial(TestStats &stats_,
                           const std::vector<TestEntryKey> &tests_)
     {
-        std::vector<TestEntry> tests{probare::tests(tests_)};
-
         const auto test_entries{probare::tests(tests_)};
 
         for (size_t i{0}; i < tests_.size(); ++i) {

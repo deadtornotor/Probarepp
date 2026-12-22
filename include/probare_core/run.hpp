@@ -9,9 +9,9 @@
 namespace probare
 {
     struct TestStats {
-        std::atomic_uint64_t success;
-        std::atomic_uint64_t warnings;
-        std::atomic_uint64_t error;
+        std::atomic_uint64_t success{};
+        std::atomic_uint64_t warnings{};
+        std::atomic_uint64_t error{};
     };
 
     struct TestOptions {
@@ -25,7 +25,11 @@ namespace probare
 
     inline bool run_tests(TestStats &stats_, unsigned int parallel_)
     {
-        return run_tests(stats_, TestOptions{.parallel_cores = parallel_});
+        TestOptions options{};
+        if (!parallel_) {
+            options.parallel_cores = 0;
+        }
+        return run_tests(stats_, options);
     }
 
 } // namespace probare
