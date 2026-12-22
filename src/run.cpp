@@ -3,7 +3,9 @@
 #include "messages.hpp"
 #include "registry.hpp"
 
+#include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <exception>
 #include <mutex>
 #include <queue>
@@ -13,6 +15,8 @@
 #include <utility>
 #include <vector>
 
+using probare::TestEntry;
+using probare::TestEntryKey;
 using probare::TestEntryMap;
 using probare::TestFailure;
 using probare::TestFunction;
@@ -25,18 +29,26 @@ namespace
         TestFunction func;
     };
 
-    void run_tests_parallel(TestStats &stats_);
-    void run_tests_serial(TestStats &stats_);
+    void run_tests_parallel(TestStats &stats_,
+                            const std::vector<TestEntryKey> &tests_,
+                            size_t cores_);
+    void run_tests_serial(TestStats &stats_,
+                          const std::vector<TestEntryKey> &tests_);
+
 } // namespace
 
 namespace probare
 {
-    bool run_tests(TestStats &stats_, bool parallel_)
+    bool run_tests(TestStats &stats_, const TestOptions &options_)
     {
-        if (parallel_) {
-            run_tests_parallel(stats_);
+        const std::vector<TestEntryKey> tests{
+            probare::test_select(options_.skips, options_.filters,
+                                 options_.shard_index, options_.shard_count)};
+
+        if (options_.parallel_cores) {
+            run_tests_parallel(stats_, tests, options_.parallel_cores);
         } else {
-            run_tests_serial(stats_);
+            run_tests_serial(stats_, tests);
         }
 
         return stats_.error == 0;
@@ -47,21 +59,24 @@ namespace
 {
     void run(TestStats &stats_, std::string_view name_, TestFunction func_);
 
-    void run_tests_parallel(TestStats &stats_)
+    void run_tests_parallel(TestStats &stats_,
+                            const std::vector<TestEntryKey> &tests_,
+                            size_t cores_)
     {
         std::mutex parallel_mutex;
         std::queue<Entry> parallel_queue;
         std::vector<Entry> serial_tests;
 
-        const TestEntryMap &tests = probare::test_map();
+        const auto test_entries{probare::tests(tests_)};
 
-        serial_tests.reserve(tests.size());
+        for (size_t i{0}; i < tests_.size(); ++i) {
+            const auto &key{tests_[i]};
+            const auto &entry{test_entries[i]};
 
-        for (const auto &[key, entry] : tests) {
-            if (!entry.serial) {
-                parallel_queue.push(Entry{key.name, entry.func});
-            } else {
+            if (entry.serial) {
                 serial_tests.emplace_back(key.name, entry.func);
+            } else {
+                parallel_queue.emplace(key.name, entry.func);
             }
         }
 
@@ -71,9 +86,7 @@ namespace
             run(stats_, entry.name, entry.func);
         }
 
-        unsigned int worker_cores = std::thread::hardware_concurrency();
-        if (worker_cores == 0)
-            worker_cores = 4; // Fallback if unknown
+        unsigned int worker_cores = cores_;
 
         std::vector<std::jthread> workers;
 
@@ -106,10 +119,17 @@ namespace
         }
     }
 
-    void run_tests_serial(TestStats &stats_)
+    void run_tests_serial(TestStats &stats_,
+                          const std::vector<TestEntryKey> &tests_)
     {
-        const TestEntryMap &tests = probare::test_map();
-        for (const auto &[key, entry] : tests) {
+        std::vector<TestEntry> tests{probare::tests(tests_)};
+
+        const auto test_entries{probare::tests(tests_)};
+
+        for (size_t i{0}; i < tests_.size(); ++i) {
+            const auto &key{tests_[i]};
+            const auto &entry{test_entries[i]};
+
             run(stats_, key.name, entry.func);
         }
     }

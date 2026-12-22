@@ -1,9 +1,12 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <map>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 namespace probare
 {
@@ -34,10 +37,17 @@ namespace probare
 
     using TestEntryMap = std::map<TestEntryKey, TestEntry>;
 
-    const TestEntryMap &test_map();
+    size_t test_count();
+    TestEntry test(TestEntryKey key_);
+    std::vector<TestEntry> tests(const std::vector<TestEntryKey> &keys_);
 
-    void add_test(const char *filename_, const char *name_,
-                  TestFunction function_, bool serial_);
+    std::pair<TestEntryKey, TestEntry> test(size_t index_);
+    bool test_exists(TestEntryKey key_);
+
+    std::vector<TestEntryKey>
+    test_select(const std::vector<std::string> &exclude_,
+                const std::vector<std::string> &include_, size_t shard_index_,
+                size_t shard_count_);
 
     struct TestRegister {
         TestRegister(const char *filename_, const char *name_,
@@ -45,5 +55,9 @@ namespace probare
         {
             add_test(filename_, name_, function_, serial_);
         }
+
+      private:
+        static void add_test(const char *filename_, const char *name_,
+                             TestFunction function_, bool serial_);
     };
 } // namespace probare
