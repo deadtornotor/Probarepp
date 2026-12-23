@@ -87,10 +87,6 @@ namespace
             run(stats_, entry.name, entry.func);
         }
 
-        unsigned int worker_cores = cores_;
-
-        std::vector<std::jthread> workers;
-
         PROBARE_MESSAGE("Running parallel tests...");
         const auto worker_func = [&](std::stop_token stop_token_) {
             while (true) {
@@ -110,7 +106,13 @@ namespace
             }
         };
 
-        for (unsigned int i = 0; i < worker_cores; ++i) {
+        std::vector<std::jthread> workers;
+        workers.reserve(cores_);
+
+        // checking against queue size to not spawn more workers than acutual
+        // work
+        size_t queue_size = parallel_queue.size();
+        for (std::size_t i = 0; i < cores_ && i < queue_size; ++i) {
             workers.emplace_back(worker_func);
         }
 
