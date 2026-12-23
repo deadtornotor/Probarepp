@@ -24,6 +24,7 @@ namespace probare
     enum class ExitCode {
         OK,
         UNKNOWN_FLAG,
+        BAD_ARGUMENT,
         WARNINGS,
         ERRORS,
     };

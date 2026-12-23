@@ -1,6 +1,7 @@
 #include "probare_core/registry.hpp"
 #include "probare_core/run.hpp"
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
@@ -111,7 +112,20 @@ int main(int argc_, char **argv_)
 
     if (list) {
         list_tests();
+
         return static_cast<int>(probare::ExitCode::OK);
+    }
+
+    if (options.shard_count >= probare::test_count()) {
+        std::cout << "error: shard count (" << options.shard_count
+                  << ") exceeds test count (" << probare::test_count() << ")\n";
+
+        return static_cast<int>(probare::ExitCode::BAD_ARGUMENT);
+    } else if (options.shard_index > options.shard_count) {
+        std::cout << "error: shard index (" << options.shard_index
+                  << ") exceeds shard count (" << options.shard_count << ")\n";
+
+        return static_cast<int>(probare::ExitCode::BAD_ARGUMENT);
     }
 
     probare::TestStats stats{};
