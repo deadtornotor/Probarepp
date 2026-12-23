@@ -42,7 +42,7 @@ namespace probare
     bool run_tests(TestStats &stats_, const TestOptions &options_)
     {
         const std::vector<TestEntryKey> tests{
-            probare::test_select(options_.skips, options_.filters,
+            probare::test_select(options_.filters, options_.skips,
                                  options_.shard_index, options_.shard_count)};
 
         if (options_.parallel_cores) {
@@ -53,6 +53,7 @@ namespace probare
 
         return stats_.error == 0;
     }
+
 } // namespace probare
 
 namespace

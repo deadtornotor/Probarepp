@@ -99,9 +99,9 @@ namespace probare
     }
 
     std::vector<TestEntryKey>
-    test_select(const std::vector<std::string> &exclude_,
-                const std::vector<std::string> &include_, size_t shard_index_,
-                size_t shard_count_)
+    test_select(const std::vector<std::string> &filters_,
+                const std::vector<std::string> &skips_, uint32_t shard_index_,
+                uint32_t shard_count_)
     {
         std::scoped_lock lock{test_map_mutex()};
         const TestEntryMap &map{test_map_internal()};
@@ -110,20 +110,20 @@ namespace probare
             map.size() / (shard_count_ ? shard_count_ : 1);
         tests.reserve(tests_reserve);
 
-        size_t test_index{};
+        uint32_t test_index{};
         for (const auto &[key, entry] : map) {
             const auto &name{key.name};
 
             bool skip{false};
-            for (const auto &pattern : exclude_) {
+            for (const auto &pattern : skips_) {
                 if (matches(pattern, name)) {
                     skip = true;
                     break;
                 }
             }
-            if (!include_.empty() && !skip) {
+            if (!filters_.empty() && !skip) {
                 skip = true;
-                for (const auto &pattern : include_) {
+                for (const auto &pattern : filters_) {
                     if (matches(pattern, name)) {
                         skip = false;
                         break;

@@ -45,8 +45,8 @@ namespace probare
     bool test_exists(TestEntryKey key_);
 
     std::vector<TestEntryKey>
-    test_select(const std::vector<std::string> &exclude_,
-                const std::vector<std::string> &include_, size_t shard_index_,
+    test_select(const std::vector<std::string> &filters_,
+                const std::vector<std::string> &skips_, size_t shard_index_,
                 size_t shard_count_);
 
     struct TestRegister {

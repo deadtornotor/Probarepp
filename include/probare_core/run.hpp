@@ -1,7 +1,7 @@
 #pragma once
 
 #include <atomic>
-#include <cstddef>
+#include <cstdint>
 #include <string>
 #include <thread>
 #include <vector>
@@ -17,8 +17,15 @@ namespace probare
     struct TestOptions {
         std::vector<std::string> filters{};
         std::vector<std::string> skips{};
-        size_t shard_index{0}, shard_count{0};
-        unsigned int parallel_cores{std::thread::hardware_concurrency()};
+        uint32_t shard_index{0}, shard_count{0};
+        uint32_t parallel_cores{std::thread::hardware_concurrency()};
+    };
+
+    enum class ExitCode {
+        OK,
+        UNKNOWN_FLAG,
+        WARNINGS,
+        ERRORS,
     };
 
     bool run_tests(TestStats &stats_, const TestOptions &options_);
