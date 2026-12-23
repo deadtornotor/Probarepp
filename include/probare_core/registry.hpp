@@ -46,8 +46,8 @@ namespace probare
 
     std::vector<TestEntryKey>
     test_select(const std::vector<std::string> &filters_,
-                const std::vector<std::string> &skips_, size_t shard_index_,
-                size_t shard_count_);
+                const std::vector<std::string> &skips_, uint32_t shard_index_,
+                uint32_t shard_count_);
 
     struct TestRegister {
         TestRegister(const char *filename_, const char *name_,
