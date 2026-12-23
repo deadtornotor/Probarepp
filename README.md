@@ -92,7 +92,7 @@ add_probare_test(my_tests)          # or add_probare_test(my_tests MAIN)
 
 > ctest only picks up tests from directories where `enable_testing()` has been
 > called. Probarepp calls it in its own directory (when `PROBAREPP_TEST` is ON),
-> but that does not cover your project: call `enable_testing()` in your
+> but that does not cover your project. Call `enable_testing()` in your
 > top-level `CMakeLists.txt` if you want `ctest` to run your probarepp test
 > targets.
 
@@ -100,35 +100,34 @@ add_probare_test(my_tests)          # or add_probare_test(my_tests MAIN)
 
 This is a list of defines used by this testing library
 
-| Defines               | Parameters                | Explanation                                                   |
-| --------------------- | ------------------------- | ------------------------------------------------------------- |
-| TEST                  | name                      | Create a Test                                                 |
-| TEST_NO_PARALLEL      | name                      | Create a Test that is forced to run serially and not parallel |
-| ASSERT_TRUE           | condition                 | Assert something is true                                      |
-| ASSERT_FALSE          | condition                 | Assert something is false                                     |
-| ASSERT_EQ             | expected, actual          | Assert something is equal                                     |
-| ASSERT_NEQ            | expected, actual          | Assert something is not equal                                 |
-| ASSERT_GT             | a, b                      | Assert something is greater than a value                      |
-| ASSERT_LT             | a, b                      | Assert something is smaller than a value                      |
-| ASSERT_GT_EQ          | a, b                      | Assert something is greater or equal to a value               |
-| ASSERT_LT_EQ          | a, b                      | Assert something is lower or equal to a value                 |
-| ASSERT_FLOAT_EQ       | expected, actual, epsilon | Assert a float value                                          |
-| ASSERT_STR_EQ         | expected, actual          | Assert strings are equal                                      |
-| ASSERT_MATCH          | string, pattern           | Assert that the string matches the regex pattern              |
-| ASSERT_THROW          | statement, exception_type | Assert something throws                                       |
-| ASSERT_NO_THROW       | statement                 | Assert something does not throw                               |
-| REQUIRE\_\*           | (same as ASSERT\_\*)      | Same checks, but abort the test on failure (see below)        |
-| PROBARE_MESSAGE       | message                   | Safely output message (thread safe)                           |
-| PROBARE_MESSAGE_ERROR | message                   | Safely output error message (thread safe)                     |
+| Defines               | Parameters                                | Explanation                                                   |
+| --------------------- | ----------------------------------------- | ------------------------------------------------------------- |
+| TEST                  | name                                      | Create a Test                                                 |
+| TEST_NO_PARALLEL      | name                                      | Create a Test that is forced to run serially and not parallel |
+| ASSERT_TRUE           | condition                                 | Assert something is true                                      |
+| ASSERT_FALSE          | condition                                 | Assert something is false                                     |
+| ASSERT_EQ             | expected, actual                          | Assert something is equal                                     |
+| ASSERT_NEQ            | expected, actual                          | Assert something is not equal                                 |
+| ASSERT_GT             | a, b                                      | Assert something is greater than a value                      |
+| ASSERT_LT             | a, b                                      | Assert something is smaller than a value                      |
+| ASSERT_GT_EQ          | a, b                                      | Assert something is greater or equal to a value               |
+| ASSERT_LT_EQ          | a, b                                      | Assert something is lower or equal to a value                 |
+| ASSERT_FLOAT_EQ       | expected, actual, epsilon                 | Assert a float value                                          |
+| ASSERT_STR_EQ         | expected, actual                          | Assert strings are equal                                      |
+| ASSERT_MATCH          | string, pattern                           | Assert that the string matches the regex pattern              |
+| ASSERT_THROW          | statement, exception_type                 | Assert something throws                                       |
+| ASSERT_NO_THROW       | statement                                 | Assert something does not throw                               |
+| REQUIRE\_\*           | Same arguments as the matching ASSERT\_\* | Same checks, but abort the test on failure (see below)        |
+| PROBARE_MESSAGE       | message                                   | Safely output message (thread safe)                           |
+| PROBARE_MESSAGE_ERROR | message                                   | Safely output error message (thread safe)                     |
 
 ### ASSERT vs REQUIRE
 
 `ASSERT_*` macros record a **warning**: each failure increments the `warnings`
 stat, prints a message, and the test **continues** running. `REQUIRE_*` macros
-record an **error**: the first failure sets the test's error flag, prints a
-message, and the test **returns immediately** (the rest of the test body is
-skipped). A test only contributes to the `success` stat when it completes with
-neither warnings nor errors.
+record an **error**: the first failure prints a message, and the test **returns
+immediately** (the rest of the test body is skipped). A test only contributes to
+the `success` stat when it completes with neither warnings nor errors.
 
 ### Debug breaks
 
@@ -140,30 +139,73 @@ or `REQUIRE_*` fails. Without it the break is a no-op.
 
 Everything is found in the `probare` namespace
 
-| Name            | Type                                         | functionality                                                  |
-| --------------- | -------------------------------------------- | -------------------------------------------------------------- |
-| test_map()      | `const TestEntryMap &`                       | Returns the map of all registered tests, keyed by (file, name) |
-| run_tests()     | `bool run_tests(TestStats &, bool parallel)` | Runs all registered tests, returns true when no errors         |
-| send_message()  | function                                     | Thread safe message output (stdout), supports std::format      |
-| send_error()    | function                                     | Thread safe error output (stderr), supports std::format        |
-| message_mutex() | `std::mutex &`                               | The message mutex used by the library for thread safe output   |
+| Name                      | Type                                                 | functionality                                                                                                                                  |
+| ------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| test_count()              | `size_t`                                             | Number of registered tests                                                                                                                     |
+| test(size_t)              | `std::pair<TestEntryKey, TestEntry>`                 | Test at index: `.first` = key (`.file`/`.name`), `.second` = entry (`.func`/`.serial`)                                                         |
+| test(TestEntryKey)        | `TestEntry`                                          | Test for a (file, name) key                                                                                                                    |
+| test_exists(TestEntryKey) | `bool`                                               | Whether a (file, name) key is registered                                                                                                       |
+| test_select(...)          | `std::vector<TestEntryKey>`                          | Select tests by filter / skip / shard pattern (see below)                                                                                      |
+| run_tests()               | `bool run_tests(TestStats &, const TestOptions &)`   | Run tests; returns true when no errors                                                                                                         |
+| run_tests()               | `bool run_tests(TestStats &, unsigned int parallel)` | Convenience overload; `0` forces serial execution                                                                                              |
+| send_message()            | function                                             | Thread safe message output (stdout), supports std::format                                                                                      |
+| send_error()              | function                                             | Thread safe error output (stderr), supports std::format                                                                                        |
+| message_mutex()           | `std::mutex &`                                       | The message mutex used by the library for thread safe output, you can lock this if you have messages not comming through the message functions |
 
 `TestStats` holds three atomic counters: `success`, `warnings` and `error`.
 
 ## Entrypoint
 
 Link against `probarepp_main` to use the ready made entrypoint, which runs all
-registered tests in parallel and prints a summary.
+registered tests and prints a summary (successes, warnings, errors and
+duration). The entrypoint accepts command line flags:
 
-Alternatively you can define your own entry point and run tests via
-`probare::run_tests(stats, parallel)` if `probare` is included
+```bash
+probarepp_test [--list] [--serial] [--cores <n>] \
+               [--filter <pattern>]... [--skip <pattern>]... \
+               [--shard <index>] [--shards <count>]
+```
+
+- `--list` – print every registered test name and exit
+- `--serial` – run every test serially (no threads)
+- `--cores <n>` – cap the parallel run at `n` workers (default:
+  `std::thread::hardware_concurrency()`)
+- `--filter <pattern>` – only run tests whose name contains the substring
+  (case-insensitive); repeatable
+- `--skip <pattern>` – skip tests whose name contains the substring
+  (case-insensitive); repeatable
+- `--shard <index>` / `--shards <count>` – run only shard `index` of `count`
+  shards of the suite (for parallel CI)
+
+### Selecting tests
+
+`--skip` patterns take priority over `--filter` patterns, and both are matched
+as case-insensitive substrings against the test name. Sharding then splits the
+selected tests by `test_index % shard_count == shard_index`.
 
 ### Parallel
 
 `probare::run_tests(stats, parallel)` takes a `parallel` flag. When `true`,
 tests flagged with `TEST_NO_PARALLEL` run first serially, then the remaining
-tests run in parallel across `std::thread::hardware_concurrency()` workers. When
-`false`, every test runs serially.
+tests run in parallel across up to `--cores` workers (defaulting to
+`std::thread::hardware_concurrency()`). When `false`, every test runs serially.
+
+```cpp
+probare::TestStats stats{};
+probare::TestOptions options{};
+options.filters  = {"slow"};
+options.skips    = {"known_bad"};
+options.shard_index = 0;
+options.shard_count   = 4;      // run 1 of 4 shards
+options.parallel_cores = 2;     // 0 forces serial
+auto ok = probare::run_tests(stats, options);
+```
+
+### Exit codes
+
+The entrypoint returns a `probare::ExitCode`: `OK` (all passed), `WARNINGS`
+(warnings but no errors), `ERRORS`, or a flag/argument error (`UNKNOWN_FLAG`,
+`BAD_ARGUMENT`).
 
 ## Examples
 
@@ -190,26 +232,5 @@ TEST(self_test_sample) // This will create a test named self_test_sample
 
     ASSERT_THROW(throw std::runtime_error("oops"), std::runtime_error);
     ASSERT_NO_THROW(int x = 42; (void)x;);
-}
-```
-
-The following test is an example of a non parallel test
-
-```cpp
-#include <probare>
-
-TEST_NO_PARALLEL(serial_registration_verification)
-{
-    bool found = false;
-
-    for (const auto &[key, entry] : probare::test_map()) {
-        if (entry.serial) {
-            if (key.name == "serial_registration_verification") {
-                found = true;
-            }
-        }
-    }
-
-    ASSERT_TRUE(found);
 }
 ```
