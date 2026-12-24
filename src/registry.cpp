@@ -134,12 +134,12 @@ namespace probare
                 continue;
             }
 
+            bool is_selected =
+                !shard_count_ || (test_index % shard_count_) == shard_index_;
             test_index++;
-
-            if (shard_count_ && test_index % shard_count_ != shard_index_) {
+            if (!is_selected) {
                 continue;
             }
-
             tests.emplace_back(key);
         }
 
