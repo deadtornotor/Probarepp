@@ -1,10 +1,13 @@
 #include "probare_core/registry.hpp"
 #include "probare_core/run.hpp"
 
+#include "_registry.hpp"
+
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
+#include <mutex>
 #include <string_view>
 
 namespace
@@ -92,10 +95,9 @@ namespace
 
     void list_tests()
     {
-        const size_t count{probare::test_count()};
-        for (size_t i = 0; i < count; ++i) {
-            const auto &kv{probare::test(i)};
-            std::cout << kv.first.name << '\n';
+        std::scoped_lock lock(probare::test_map_mutex());
+        for (const auto &[key, entry] : probare::test_map_internal()) {
+            std::cout << key.name << '\n';
         }
     }
 } // namespace

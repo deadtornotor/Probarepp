@@ -1,7 +1,7 @@
 #pragma once
 
-#include "registry.hpp"
 #include <mutex>
+#include <probare_core/registry.hpp>
 
 namespace probare
 {
