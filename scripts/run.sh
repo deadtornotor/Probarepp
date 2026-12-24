@@ -89,7 +89,7 @@ if $BUILD_FIRST; then
             $SCRIPT_DIR/build.sh reldeb
             ;;
         dist)
-            $SCRIPT_DIR/build.sh dist
+            $SCRIPT_DIR/build.sh
             ;;
     esac
 fi
