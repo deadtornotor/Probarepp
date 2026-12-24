@@ -116,7 +116,7 @@ int main(int argc_, char **argv_)
         return static_cast<int>(probare::ExitCode::OK);
     }
 
-    if (options.shard_count && (options.shard_count >= probare::test_count())) {
+    if (options.shard_count && (options.shard_count > probare::test_count())) {
         std::cout << "error: shard count (" << options.shard_count
                   << ") exceeds test count (" << probare::test_count() << ")\n";
 
