@@ -116,12 +116,13 @@ int main(int argc_, char **argv_)
         return static_cast<int>(probare::ExitCode::OK);
     }
 
-    if (options.shard_count >= probare::test_count()) {
+    if (options.shard_count && (options.shard_count >= probare::test_count())) {
         std::cout << "error: shard count (" << options.shard_count
                   << ") exceeds test count (" << probare::test_count() << ")\n";
 
         return static_cast<int>(probare::ExitCode::BAD_ARGUMENT);
-    } else if (options.shard_index > options.shard_count) {
+    } else if (options.shard_count &&
+               (options.shard_index >= options.shard_count)) {
         std::cout << "error: shard index (" << options.shard_index
                   << ") exceeds shard count (" << options.shard_count << ")\n";
 
