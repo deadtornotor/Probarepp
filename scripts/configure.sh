@@ -63,7 +63,7 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
 
-        # Sanatizers
+        # Sanitizers
         asan)
             SANITIZERS+=(address)
             shift

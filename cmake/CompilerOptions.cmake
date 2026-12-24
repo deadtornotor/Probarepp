@@ -13,7 +13,7 @@ function(_setup_sanitizer TARGET)
     endif()
 
     if (MSVC)
-        message(FATAL_ERROR "Sanatizer not supported under msvc")
+        message(FATAL_ERROR "Sanitizer not supported under msvc")
     endif()
 
     target_link_options(${TARGET}
