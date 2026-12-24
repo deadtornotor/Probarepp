@@ -4,13 +4,99 @@ A simple multithreaded C++ Testing library
 
 ## Building
 
-Use cmake to create the solution files
+Use CMake to build. The simplest setup:
 
 ```bash
 mkdir build
 cd build
 cmake ..
 make -j
+```
+
+The `scripts/` directory wraps the same configure → build → run workflow as
+convenience utilities for building on Linux:
+
+```bash
+./scripts/configure.sh          # configure a Ninja Multi-Config build in build/
+./scripts/build.sh debug        # build the Debug config
+./scripts/run.sh                # build (if needed) and run the self-test
+```
+
+### configure.sh
+
+Creates the CMake project (default generator: `Ninja Multi-Config`, build dir
+`build/`, compilers: `clang`/`clang++`). Keywords:
+
+| Keyword          | Effect                                  |
+| ---------------- | --------------------------------------- |
+| `clean`          | remove the build dir before configuring |
+| `-B <dir>`       | build directory (default `build`)       |
+| `-G <generator>` | set the CMake generator                 |
+| `clang`          | force `CC=clang` / `CXX=clang++`        |
+| `gcc`            | force `CC=gcc` / `CXX=g++`              |
+| `c`              | force `CC=cc` / `CXX=c++`               |
+| `asan`           | `-DPROBAREPP_SANITIZER=address`         |
+| `tsan`           | `-DPROBAREPP_SANITIZER=thread`          |
+| `ubsan`          | `-DPROBAREPP_SANITIZER=undefined`       |
+| *(other)*        | passed straight through to cmake        |
+
+`CC`/`CXX` default to `clang`/`clang++`; pass `gcc` or `c` to keep the
+environment's compilers.
+
+### build.sh
+
+Builds a configured project. Keywords:
+
+| Keyword    | Effect                            |
+| ---------- | --------------------------------- |
+| `-B <dir>` | build directory (default `build`) |
+| `debug`    | `--config Debug`                  |
+| `release`  | `--config Release`                |
+| `reldeb`   | `--config RelWithDebInfo`         |
+| *(other)*  | passed straight through to cmake  |
+
+### run.sh
+
+Runs a built executable (default `probarepp_test`) from the build tree. It
+builds first when `build` is given, defaults to the `Debug` config, and forwards
+trailing args to the executable:
+
+| Keyword                        | Effect                                  |
+| ------------------------------ | --------------------------------------- |
+| `build`                        | build before running                    |
+| `list`                         | list the built binaries                 |
+| `-t <exe>`                     | run a different executable              |
+| `debug` / `release` / `reldeb` | select the build-dir config             |
+| `--`                           | pass the remaining arguments to the exe |
+
+Binaries live in `build/<Config>/bin/`.
+
+### install.sh
+
+Installs a configured build to a required prefix:
+
+```bash
+./scripts/install.sh -p /some/prefix debug
+```
+
+| Keyword                        | Effect                    |
+| ------------------------------ | ------------------------- |
+| `-p <prefix>` / positional     | install prefix (required) |
+| `debug` / `release` / `reldeb` | `--config`                |
+
+### Dev shell
+
+`scripts/env.sh` opens an interactive shell with `scripts/` prepended to `PATH`
+(run it, don't source it):
+
+```bash
+./scripts/env.sh
+```
+
+To run the self-test through ctest instead of `run.sh`:
+
+```bash
+ctest --test-dir build -C Debug
 ```
 
 ## Using with FetchContent
