@@ -16,6 +16,10 @@ function(_setup_sanitizer TARGET)
         message(FATAL_ERROR "Sanitizer not supported under msvc")
     endif()
 
+    target_compile_options(${TARGET}
+        PRIVATE
+        -fsanitize=${${PROJECT}_SANITIZER}
+    )
     target_link_options(${TARGET}
         PRIVATE
         -fsanitize=${${PROJECT}_SANITIZER}
@@ -49,7 +53,7 @@ function(probare_setup_target_compiler_options TARGET)
         )
 
         target_link_options(
-          ${TARGET}
+            ${TARGET}
             PRIVATE
             $<$<CONFIG:Release>:/DEBUG>
             $<$<CONFIG:Release>:/OPT:REF>
