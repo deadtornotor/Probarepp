@@ -30,15 +30,15 @@
         })
 
 #define PROBARE_ASSERT_STR_EQ(FAILURE, expected, actual)                       \
-    PROBARE_SCOPE(std::string e = (expected); std::string a = (actual);        \
-                  if (e != a) {                                                \
+    PROBARE_SCOPE(const std::string e = (expected);                            \
+                  const std::string a = (actual); if (e != a) {                \
                       FAILURE("ASSERT_STR_EQ failed: '{}' == '{}' at {}:{}\n"  \
                               "\tExpected: '{}'\n\tActual: '{}'",              \
                               #expected, #actual, __FILE__, __LINE__, e, a);   \
                   })
 
 #define PROBARE_ASSERT_MATCH(FAILURE, str, pattern)                            \
-    PROBARE_SCOPE(std::string s = (str); std::regex r(pattern);                \
+    PROBARE_SCOPE(const std::string s = (str); const std::regex r(pattern);    \
                   if (!std::regex_match(s, r)) {                               \
                       FAILURE("ASSERT_MATCH failed: '{}' does not "            \
                               "match regex '{}' at {}:{}",                     \

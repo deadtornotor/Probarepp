@@ -1,7 +1,7 @@
 #pragma once
 
+#include "compare.hpp"
 #include "equal.hpp"
-#include "logic.hpp"
 #include "throw.hpp"
 
 #include "debug.hpp"
