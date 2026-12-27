@@ -80,16 +80,16 @@ done
 if $BUILD_FIRST; then
     case "$BUILD_DIR_TYPE" in
         Release)
-            $SCRIPT_DIR/build.sh release
+            "$SCRIPT_DIR/build.sh" release
             ;;
         Debug)
-            $SCRIPT_DIR/build.sh debug
+            "$SCRIPT_DIR/build.sh" debug
             ;;
         RelWithDebInfo)
-            $SCRIPT_DIR/build.sh reldeb
+            "$SCRIPT_DIR/build.sh" reldeb
             ;;
         dist)
-            $SCRIPT_DIR/build.sh
+            "$SCRIPT_DIR/build.sh"
             ;;
     esac
 fi
@@ -103,12 +103,12 @@ fi
 
 if $LIST_PROGRAMS; then
     echo "====================================[ List ]===================================="
-    ls $BIN_DIR
+    ls "$BIN_DIR"
     exit
 fi
 
 
-cd $BIN_DIR
+cd "$BIN_DIR"
 
 if [[ ! -x "$EXECUTABLE" ]]; then
     echo "Error: executable not found: $EXECUTABLE" >&2

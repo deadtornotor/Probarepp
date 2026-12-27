@@ -119,13 +119,13 @@ int main(int argc_, char **argv_)
     }
 
     if (options.shard_count && (options.shard_count > probare::test_count())) {
-        std::cout << "error: shard count (" << options.shard_count
+        std::cerr << "error: shard count (" << options.shard_count
                   << ") exceeds test count (" << probare::test_count() << ")\n";
 
         return static_cast<int>(probare::ExitCode::BAD_ARGUMENT);
     } else if (options.shard_count &&
                (options.shard_index >= options.shard_count)) {
-        std::cout << "error: shard index (" << options.shard_index
+        std::cerr << "error: shard index (" << options.shard_index
                   << ") exceeds shard count (" << options.shard_count << ")\n";
 
         return static_cast<int>(probare::ExitCode::BAD_ARGUMENT);
@@ -145,11 +145,13 @@ int main(int argc_, char **argv_)
     std::cout << "[SUCCESS]  ---- " << stats.success << '\n';
     std::cout << "[WARNINGS] ---- " << stats.warnings << '\n';
     std::cout << "[ERRORS]   ---- " << stats.error << '\n';
-    std::cout << "[DURATION] ---- " << duration.count() << " ms" << std::endl;
+    std::cout << "[DURATION] ---- " << duration.count() << " ms\n";
 
     if (stats.error) {
+        std::cerr << "Tests completed with errors\n";
         return static_cast<int>(probare::ExitCode::ERRORS);
     } else if (stats.warnings) {
+        std::cerr << "Tests completed with warnings\n";
         return static_cast<int>(probare::ExitCode::WARNINGS);
     }
 
