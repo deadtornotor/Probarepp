@@ -155,6 +155,13 @@ if(${PROJECT}_TEST)
         ${TEST_PROJECT_NAME}
         DIR "tests"
     )
+
+    set(DEMO_PROJECT_NAME "${PROJECT_NAME}_test_demo")
+    create_probare_test(
+        ${DEMO_PROJECT_NAME}
+        DIR "projects/demo"
+        MAIN
+    )
 endif()
 
 # ====================================================================
