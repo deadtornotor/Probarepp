@@ -7,11 +7,16 @@
 namespace probare
 {
     struct Error {
+        static void fail()
+        {
+            PROBARE_DEBUG_BREAK();
+            throw TestFailure{};
+        }
+
         static void fail(const std::string &message_)
         {
             send_error("Error: {}", message_);
-            PROBARE_DEBUG_BREAK();
-            throw TestFailure{};
+            fail();
         }
 
         template <class... Args>
@@ -20,8 +25,7 @@ namespace probare
         {
             send_error("Error: {}",
                        std::format(fmt_, std::forward<Args>(args_)...));
-            PROBARE_DEBUG_BREAK();
-            throw TestFailure{};
+            fail();
         }
     };
 } // namespace probare
