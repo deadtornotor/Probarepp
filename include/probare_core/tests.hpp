@@ -3,10 +3,40 @@
 #include "messages.hpp"
 #include "registry.hpp"
 
+#include <format>
+#include <string>
+#include <tuple>
+#include <type_traits>
+#include <vector>
+
+namespace probare
+{
+    template <typename... TArgs, typename TRange>
+    bool bind_parameterized(const char *file_, const char *test_name_,
+                            const char *provider_name_, void (*func_)(TArgs...),
+                            const TRange &values_, bool serial_)
+    {
+        using TValue = TRange::value_type;
+        static_assert(
+            std::is_same_v<TValue, std::tuple<TArgs...>>,
+            "PARAM_PROVIDER element type does not match PARAM_TEST parameters");
+        size_t index{};
+        for (const TValue &value : values_) {
+            const std::string instance{
+                std::format("{}/{}[{}]", test_name_, provider_name_, index)};
+            TestRegister(
+                file_, instance.c_str(),
+                [func_, value]() { std::apply(func_, value); }, serial_);
+            ++index;
+        }
+        return true;
+    }
+} // namespace probare
+
 #define TEST(name)                                                             \
     void name();                                                               \
-    static ::probare::TestRegister probare_register_##name{__FILE__, #name,    \
-                                                           &name, false};      \
+    static const ::probare::TestRegister probare_register_##name{              \
+        __FILE__, #name, &name, false};                                        \
     void name()
 
 #define TEST_NO_PARALLEL(name)                                                 \
@@ -14,3 +44,21 @@
     static ::probare::TestRegister probare_register_##name{__FILE__, #name,    \
                                                            &name, true};       \
     void name()
+
+#define PARAM_TEST(name, ...) void name(__VA_ARGS__)
+
+#define PARAM_PROVIDER(name, ...) std::vector<std::tuple<__VA_ARGS__>> name()
+
+#define PARAM_BIND(test, provider)                                             \
+    static const bool probare_bind_##test__##provider                          \
+    {                                                                          \
+        ::probare::bind_parameterized(__FILE__, #test, #provider, &test,       \
+                                      provider(), false)                       \
+    }
+
+#define PARAM_BIND_NO_PARALLEL(test, provider)                                 \
+    static const bool probare_bind_##test__##provider                          \
+    {                                                                          \
+        ::probare::bind_parameterized(__FILE__, #test, #provider, &test,       \
+                                      provider(), true)                        \
+    }

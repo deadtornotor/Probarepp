@@ -24,11 +24,11 @@ namespace
                                          &select_probe_noop, false};
 
     std::vector<probare::TestEntryKey>
-    probe_keys(std::initializer_list<std::string_view> names_)
+    probe_keys(const std::initializer_list<std::string> &names_)
     {
         std::vector<probare::TestEntryKey> keys;
         keys.reserve(names_.size());
-        for (const auto name : names_) {
+        for (const auto &name : names_) {
             keys.emplace_back(probe_file, name);
         }
         return keys;

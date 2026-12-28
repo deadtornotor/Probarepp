@@ -4,15 +4,15 @@
 #include <cstdint>
 #include <functional>
 #include <map>
-#include <string_view>
+#include <string>
 #include <utility>
 #include <vector>
 
 namespace probare
 {
     struct TestEntryKey {
-        std::string_view file;
-        std::string_view name;
+        std::string file;
+        std::string name;
 
         bool operator==(const TestEntryKey &other_) const noexcept
         {
@@ -60,4 +60,5 @@ namespace probare
         static void add_test(const char *filename_, const char *name_,
                              TestFunction function_, bool serial_);
     };
+
 } // namespace probare
