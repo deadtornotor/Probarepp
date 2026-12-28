@@ -27,6 +27,7 @@ namespace probare
         BAD_ARGUMENT,
         WARNINGS,
         ERRORS,
+        INTERRUPTED,
     };
 
     bool run_tests(TestStats &stats_, const TestOptions &options_);

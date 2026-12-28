@@ -6,9 +6,10 @@
 #include "tests.hpp"
 #include "warn.hpp"
 
+#include "_interrupt.hpp"
+
 #include <algorithm>
 #include <atomic>
-#include <csignal>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -35,9 +36,10 @@ namespace
 
     void run_tests_parallel(TestStats &stats_,
                             const std::vector<TestEntryKey> &tests_,
-                            size_t cores_);
+                            size_t cores_, std::atomic<std::size_t> &executed_);
     void run_tests_serial(TestStats &stats_,
-                          const std::vector<TestEntryKey> &tests_);
+                          const std::vector<TestEntryKey> &tests_,
+                          std::atomic<std::size_t> &executed_);
 
 } // namespace
 
@@ -49,10 +51,20 @@ namespace probare
             probare::test_select(options_.filters, options_.skips,
                                  options_.shard_index, options_.shard_count)};
 
+        std::atomic<std::size_t> executed{0};
+        const InterruptGuard guard{};
+
         if (options_.parallel_cores) {
-            run_tests_parallel(stats_, tests, options_.parallel_cores);
+            run_tests_parallel(stats_, tests, options_.parallel_cores,
+                               executed);
         } else {
-            run_tests_serial(stats_, tests);
+            run_tests_serial(stats_, tests, executed);
+        }
+
+        if (stop_requested() && executed.load() < tests.size()) {
+            PROBARE_MESSAGE("[INTERRUPTED] ran {} of {} selected tests",
+                            executed.load(), tests.size());
+            return false;
         }
 
         return stats_.error == 0;
@@ -62,11 +74,12 @@ namespace probare
 
 namespace
 {
-    void run(TestStats &stats_, std::string_view name_, TestFunction func_);
+    void run(TestStats &stats_, std::string_view name_, TestFunction func_,
+             std::atomic<std::size_t> &executed_);
 
     void run_tests_parallel(TestStats &stats_,
                             const std::vector<TestEntryKey> &tests_,
-                            size_t cores_)
+                            size_t cores_, std::atomic<std::size_t> &executed_)
     {
         std::mutex parallel_mutex;
         std::queue<Entry> parallel_queue;
@@ -88,13 +101,22 @@ namespace
         PROBARE_MESSAGE("Running serial tests...");
         // Run Serial tests
         for (const auto &entry : serial_tests) {
-            run(stats_, entry.name, entry.func);
+            if (::probare::stop_requested()) {
+                break;
+            }
+
+            run(stats_, entry.name, entry.func, executed_);
+        }
+
+        if (::probare::stop_requested()) {
+            return;
         }
 
         PROBARE_MESSAGE("Running parallel tests...");
         const auto worker_func = [&](std::stop_token stop_token_) {
             while (true) {
-                if (stop_token_.stop_requested()) {
+                if (stop_token_.stop_requested() ||
+                    ::probare::stop_requested()) {
                     break;
                 }
                 Entry entry;
@@ -106,7 +128,7 @@ namespace
                     entry = std::move(parallel_queue.front());
                     parallel_queue.pop();
                 }
-                run(stats_, entry.name, entry.func);
+                run(stats_, entry.name, entry.func, executed_);
             }
         };
 
@@ -128,20 +150,27 @@ namespace
     }
 
     void run_tests_serial(TestStats &stats_,
-                          const std::vector<TestEntryKey> &tests_)
+                          const std::vector<TestEntryKey> &tests_,
+                          std::atomic<std::size_t> &executed_)
     {
         const auto test_entries{probare::tests(tests_)};
 
         for (size_t i{0}; i < tests_.size(); ++i) {
+            if (::probare::stop_requested()) {
+                break;
+            }
+
             const auto &key{tests_[i]};
             const auto &entry{test_entries[i]};
 
-            run(stats_, key.name, entry.func);
+            run(stats_, key.name, entry.func, executed_);
         }
     }
 
-    void run(TestStats &stats_, std::string_view name_, TestFunction func_)
+    void run(TestStats &stats_, std::string_view name_, TestFunction func_,
+             std::atomic<std::size_t> &executed_)
     {
+        ++executed_;
         ::probare::set_current_test(name_);
         uint64_t &warnings = ::probare::test_warnings();
         warnings = 0;

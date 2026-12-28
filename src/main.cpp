@@ -1,3 +1,4 @@
+#include "_interrupt.hpp"
 #include "probare_core/registry.hpp"
 #include "probare_core/run.hpp"
 
@@ -166,7 +167,7 @@ int main(int argc_, char **argv_)
     }
 
     probare::TestStats stats{};
-    probare::run_tests(stats, options);
+    bool ok = probare::run_tests(stats, options);
 
     // End time
     auto end_time = std::chrono::high_resolution_clock::now();
@@ -187,6 +188,9 @@ int main(int argc_, char **argv_)
     } else if (stats.warnings) {
         std::cerr << "Tests completed with warnings\n";
         return static_cast<int>(probare::ExitCode::WARNINGS);
+    } else if (!ok || ::probare::stop_requested()) {
+        std::cerr << "Tests were interrupted\n";
+        return static_cast<int>(probare::ExitCode::INTERRUPTED);
     }
 
     return static_cast<int>(probare::ExitCode::OK);
