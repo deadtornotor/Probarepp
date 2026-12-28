@@ -144,8 +144,8 @@ Other options: PROBAREPP_SANITIZER (OFF), PROBAREPP_UNITY (OFF), PROBAREPP_TIDY
 ### Add test executables
 
 The simplest way to add a test executable is `create_probare_test`, which globs
-all `.cpp/.h/.hpp` files in a directory and wires the target up with
-probarepp and ctest:
+all `.cpp/.h/.hpp` files in a directory and wires the target up with probarepp
+and ctest:
 
 ```cmake
 create_probare_test(my_app_tests DIR tests)
@@ -186,26 +186,30 @@ add_probare_test(my_tests)          # or add_probare_test(my_tests MAIN)
 
 This is a list of defines used by this testing library
 
-| Defines               | Parameters                                | Explanation                                                   |
-| --------------------- | ----------------------------------------- | ------------------------------------------------------------- |
-| TEST                  | name                                      | Create a Test                                                 |
-| TEST_NO_PARALLEL      | name                                      | Create a Test that is forced to run serially and not parallel |
-| ASSERT_TRUE           | condition                                 | Assert something is true                                      |
-| ASSERT_FALSE          | condition                                 | Assert something is false                                     |
-| ASSERT_EQ             | expected, actual                          | Assert something is equal                                     |
-| ASSERT_NEQ            | expected, actual                          | Assert something is not equal                                 |
-| ASSERT_GT             | a, b                                      | Assert something is greater than a value                      |
-| ASSERT_LT             | a, b                                      | Assert something is smaller than a value                      |
-| ASSERT_GT_EQ          | a, b                                      | Assert something is greater or equal to a value               |
-| ASSERT_LT_EQ          | a, b                                      | Assert something is lower or equal to a value                 |
-| ASSERT_FLOAT_EQ       | expected, actual, epsilon                 | Assert a float value                                          |
-| ASSERT_STR_EQ         | expected, actual                          | Assert strings are equal                                      |
-| ASSERT_MATCH          | string, pattern                           | Assert that the string matches the regex pattern              |
-| ASSERT_THROW          | statement, exception_type                 | Assert something throws                                       |
-| ASSERT_NO_THROW       | statement                                 | Assert something does not throw                               |
-| REQUIRE\_\*           | Same arguments as the matching ASSERT\_\* | Same checks, but abort the test on failure (see below)        |
-| PROBARE_MESSAGE       | message                                   | Safely output message (thread safe)                           |
-| PROBARE_MESSAGE_ERROR | message                                   | Safely output error message (thread safe)                     |
+| Defines                | Parameters                                | Explanation                                                   |
+| ---------------------- | ----------------------------------------- | ------------------------------------------------------------- |
+| TEST                   | name                                      | Create a Test                                                 |
+| TEST_NO_PARALLEL       | name                                      | Create a Test that is forced to run serially and not parallel |
+| PARAM_TEST             | name, parameter declaration               | Declare a parameterized test body (see Parameterized tests)   |
+| PARAM_PROVIDER         | name, tuple element types                 | Define a provider returning `std::vector<std::tuple<...>>`    |
+| PARAM_BIND             | test, provider                            | Register one instance per provider value, run in parallel     |
+| PARAM_BIND_NO_PARALLEL | test, provider                            | Same as PARAM_BIND, but forced to run serially                |
+| ASSERT_TRUE            | condition                                 | Assert something is true                                      |
+| ASSERT_FALSE           | condition                                 | Assert something is false                                     |
+| ASSERT_EQ              | expected, actual                          | Assert something is equal                                     |
+| ASSERT_NEQ             | expected, actual                          | Assert something is not equal                                 |
+| ASSERT_GT              | a, b                                      | Assert something is greater than a value                      |
+| ASSERT_LT              | a, b                                      | Assert something is smaller than a value                      |
+| ASSERT_GT_EQ           | a, b                                      | Assert something is greater or equal to a value               |
+| ASSERT_LT_EQ           | a, b                                      | Assert something is lower or equal to a value                 |
+| ASSERT_FLOAT_EQ        | expected, actual, epsilon                 | Assert a float value                                          |
+| ASSERT_STR_EQ          | expected, actual                          | Assert strings are equal                                      |
+| ASSERT_MATCH           | string, pattern                           | Assert that the string matches the regex pattern              |
+| ASSERT_THROW           | statement, exception_type                 | Assert something throws                                       |
+| ASSERT_NO_THROW        | statement                                 | Assert something does not throw                               |
+| REQUIRE\_\*            | Same arguments as the matching ASSERT\_\* | Same checks, but abort the test on failure (see below)        |
+| PROBARE_MESSAGE        | message                                   | Safely output message (thread safe)                           |
+| PROBARE_MESSAGE_ERROR  | message                                   | Safely output error message (thread safe)                     |
 
 The defines are thin helpers: each one forwards to a `probare::check_*` function
 template parameterized by a severity type — `probare::Warn` for `ASSERT_*` and
@@ -256,6 +260,52 @@ one thread, tests running in parallel never see each other's warnings.
 Define **PROBARE_DEBUG** before including probare to trigger a debugger break
 (`__debugbreak()` on Windows, `raise(SIGTRAP)` on Linux) whenever an `ASSERT_*`
 or `REQUIRE_*` fails. Without it the break is a no-op.
+
+### Parameterized tests
+
+A parameterized test runs the same body once per value supplied by a *provider*.
+`PARAM_TEST` declares the body's parameter list, `PARAM_PROVIDER` defines a
+function that returns the cases, and `PARAM_BIND` ties them together:
+
+```cpp
+#include <probare>
+
+PARAM_TEST(sum_is_commutative, int a, int b)
+{
+    ASSERT_EQ(a + b, b + a);
+}
+
+PARAM_PROVIDER(sum_cases, int, int)
+{
+    return {{1, 2}, {3, 4}, {5, 6}};
+}
+
+PARAM_BIND(sum_is_commutative, sum_cases);
+```
+
+`PARAM_TEST(name, ...)` takes the full parameter declaration (`int a, int b`),
+so the body uses the declared names directly — no tuple destructuring.
+`PARAM_PROVIDER(name, ...)` takes the tuple element types and defines a function
+returning `std::vector<std::tuple<...>>`.
+
+`PARAM_BIND` registers **one test instance per provider value**, named
+`test/provider[index]` with a 0-based index:
+
+```text
+sum_is_commutative/sum_cases[0]
+sum_is_commutative/sum_cases[1]
+sum_is_commutative/sum_cases[2]
+```
+
+Each instance is an ordinary registered test, so `--filter`, `--skip`,
+`--shard`, parallel/serial execution and the summary all work unchanged. Because
+the instance name contains the test and provider names, a substring filter
+selects a whole group (e.g. `--filter sum_is_commutative`).
+
+The provider's element type must match the test's parameter list. a mismatch is
+a compile error when the test is bound. A test can be bound to several
+providers, and `PARAM_BIND_NO_PARALLEL` registers its instances to run serially,
+like `TEST_NO_PARALLEL`.
 
 ## Globals
 
