@@ -45,6 +45,10 @@ while [[ $# -gt 0 ]]; do
             ;;
 
         *)
+            if [[ -n "$PREFIX" ]]; then
+                echo "Error: prefix already set; unexpected argument: $1" >&2
+                exit 1
+            fi
             PREFIX="$1"
             shift
             ;;
