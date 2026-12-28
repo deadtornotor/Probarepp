@@ -3,9 +3,12 @@
 #include "failure.hpp"
 #include "messages.hpp"
 #include "registry.hpp"
+#include "tests.hpp"
 #include "warn.hpp"
 
 #include <algorithm>
+#include <atomic>
+#include <csignal>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -13,6 +16,7 @@
 #include <mutex>
 #include <queue>
 #include <stop_token>
+#include <string>
 #include <string_view>
 #include <thread>
 #include <utility>
@@ -138,6 +142,7 @@ namespace
 
     void run(TestStats &stats_, std::string_view name_, TestFunction func_)
     {
+        ::probare::set_current_test(name_);
         uint64_t &warnings = ::probare::test_warnings();
         warnings = 0;
 
