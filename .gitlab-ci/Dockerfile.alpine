@@ -6,6 +6,7 @@ RUN apk add --no-cache \
     gcc \
     g++ \
     make \
+    clang \
     ninja
 
 RUN mkdir -p /app

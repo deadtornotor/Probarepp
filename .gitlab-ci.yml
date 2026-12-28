@@ -34,11 +34,6 @@ alpine-build:
     - ./scripts/configure.sh
   script:
     - ./scripts/build.sh
-  artifacts:
-    paths:
-      - build/Debug/*
-      - build/Release/*
-      - build/RelWithDebInfo/*
 
 alpine-test:
   stage: test
