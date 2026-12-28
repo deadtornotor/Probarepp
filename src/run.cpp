@@ -4,6 +4,7 @@
 #include "messages.hpp"
 #include "registry.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -107,12 +108,13 @@ namespace
             }
         };
 
-        std::vector<std::jthread> workers;
-        workers.reserve(cores_);
-
         // checking against queue size to not spawn more workers than acutual
         // work
         size_t queue_size = parallel_queue.size();
+
+        std::vector<std::jthread> workers;
+        workers.reserve(std::min(cores_, queue_size));
+
         for (std::size_t i = 0; i < cores_ && i < queue_size; ++i) {
             workers.emplace_back(worker_func);
         }
