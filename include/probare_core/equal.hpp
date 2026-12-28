@@ -41,7 +41,8 @@ namespace probare
                    TExpected e_, TActual a_, TEpsilon eps_,
                    std::source_location sl_ = std::source_location::current())
     {
-        const double diff{std::fabs(e_ - a_)};
+        const double diff{
+            std::fabs(static_cast<double>(e_) - static_cast<double>(a_))};
         if (!(e_ == a_) && !(diff <= eps_)) {
             TFail::fail("{} failed: '{}' - '{}' < '{}' at {}:{}\n\tExpected: "
                         "'{}'\n\tActual: '{}'\n\tEpsilon: '{}'\n\tDiff: '{}'",
