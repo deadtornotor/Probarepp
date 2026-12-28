@@ -202,6 +202,7 @@ install(
 
 install(
     FILES
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/probareppConfig.cmake"
         "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ProbareTest.cmake"
         "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CompilerOptions.cmake"
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
