@@ -26,7 +26,7 @@ namespace probare
                      TCondition c_,
                      std::source_location sl_ = std::source_location::current())
     {
-        if (c_ == false) {
+        if (!c_) {
             return;
         }
         TFail::fail("{} failed: '{}' is true at {}:{}", label_, condition_,
@@ -43,12 +43,16 @@ namespace probare
     {
         const double diff{
             std::fabs(static_cast<double>(e_) - static_cast<double>(a_))};
-        if (!(e_ == a_) && !(diff <= eps_)) {
-            TFail::fail("{} failed: '{}' - '{}' < '{}' at {}:{}\n\tExpected: "
-                        "'{}'\n\tActual: '{}'\n\tEpsilon: '{}'\n\tDiff: '{}'",
-                        label_, expected_, actual_, epsilon_, sl_.line(),
-                        sl_.column(), e_, a_, eps_, diff);
+        if (e_ == a_) {
+            return;
+        } else if (diff <= eps_) {
+            return;
         }
+
+        TFail::fail("{} failed: '{}' - '{}' <= '{}' at {}:{}\n\tExpected: "
+                    "'{}'\n\tActual: '{}'\n\tEpsilon: '{}'\n\tDiff: '{}'",
+                    label_, expected_, actual_, epsilon_, sl_.line(),
+                    sl_.column(), e_, a_, eps_, diff);
     }
 
     template <Failure TFail>
@@ -69,7 +73,7 @@ namespace probare
 
     template <Failure TFail, typename TPattern>
     void check_match(std::string_view label_, std::string_view pattern_,
-                     const std::string &str_, TPattern p_,
+                     std::string str_, TPattern p_,
                      std::source_location sl_ = std::source_location::current())
     {
         const std::regex r{p_};
