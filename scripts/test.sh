@@ -40,8 +40,9 @@ done
 BIN_DIR="$PROJECT_ROOT/build/$CONFIG/bin"
 SELFTEST="$BIN_DIR/probarepp_test"
 DEMO="$BIN_DIR/probarepp_test_demo"
+CUSTOM_FAILURE_DEMO="$BIN_DIR/probarepp_test_custom_failure"
 
-if [[ ! -x "$SELFTEST" || ! -x "$DEMO" ]]; then
+if [[ ! -x "$SELFTEST" || ! -x "$DEMO" || ! -x "$CUSTOM_FAILURE_DEMO" ]]; then
     echo "Error: build missing executable in $BIN_DIR" >&2
     exit 1
 fi
@@ -80,6 +81,9 @@ check "demo --filter demo exits OK" 0 -- "$DEMO" --filter demo
 check "demo --bogus rejected" 1 -- "$DEMO" --bogus
 check "demo --filter (missing value) rejected" 1 -- "$DEMO" --filter
 check "demo --shard 5 --shards 2 rejected" 2 -- "$DEMO" --shard 5 --shards 2
+
+echo "=== probarepp_test_custom_failure (custom Failure types) ==="
+check "custom-failure demo passes" 0 -- "$CUSTOM_FAILURE_DEMO"
 
 echo
 echo "Results: $pass passed, $fail failed"
