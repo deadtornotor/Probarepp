@@ -31,6 +31,10 @@ namespace probare
         }
         return true;
     }
+
+    void set_current_test(std::string_view name_);
+    void set_current_test(const std::string &name_);
+    const std::string &current_test();
 } // namespace probare
 
 #define TEST(name)                                                             \

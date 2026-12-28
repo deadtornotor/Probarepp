@@ -18,7 +18,7 @@ namespace probare
         }
         TFail::fail("{} failed: '{}' == '{}' is false at {}:{}\n\tExpected: "
                     "'{}'\n\tActual: '{}'",
-                    label_, expected_, actual_, sl_.line(), sl_.column(), e_,
+                    label_, expected_, actual_, sl_.file_name(), sl_.line(), e_,
                     a_);
     }
 
@@ -32,7 +32,7 @@ namespace probare
         }
         TFail::fail("{} failed: '{}' != '{}' is false at {}:{}\n\tExpected: "
                     "'{}'\n\tActual: '{}'",
-                    label_, expected_, actual_, sl_.line(), sl_.column(), e_,
+                    label_, expected_, actual_, sl_.file_name(), sl_.line(), e_,
                     a_);
     }
 
@@ -46,7 +46,7 @@ namespace probare
         }
         TFail::fail("{} failed: '{}' > '{}' is false at {}:{}\n\ta: "
                     "'{}'\n\tb: '{}'",
-                    label_, a_, b_, sl_.line(), sl_.column(), a_value_,
+                    label_, a_, b_, sl_.file_name(), sl_.line(), a_value_,
                     b_value_);
     }
 
@@ -60,7 +60,7 @@ namespace probare
         }
         TFail::fail("{} failed: '{}' >= '{}' is false at {}:{}\n\ta: "
                     "'{}'\n\tb: '{}'",
-                    label_, a_, b_, sl_.line(), sl_.column(), a_value_,
+                    label_, a_, b_, sl_.file_name(), sl_.line(), a_value_,
                     b_value_);
     }
 
@@ -74,7 +74,7 @@ namespace probare
         }
         TFail::fail("{} failed: '{}' < '{}' is false at {}:{}\n\ta: "
                     "'{}'\n\tb: '{}'",
-                    label_, a_, b_, sl_.line(), sl_.column(), a_value_,
+                    label_, a_, b_, sl_.file_name(), sl_.line(), a_value_,
                     b_value_);
     }
 
@@ -88,7 +88,7 @@ namespace probare
         }
         TFail::fail("{} failed: '{}' <= '{}' is false at {}:{}\n\ta: "
                     "'{}'\n\tb: '{}'",
-                    label_, a_, b_, sl_.line(), sl_.column(), a_value_,
+                    label_, a_, b_, sl_.file_name(), sl_.line(), a_value_,
                     b_value_);
     }
 

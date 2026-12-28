@@ -25,7 +25,7 @@ namespace probare
 
         if (!caught) {
             TFail::fail("{} failed: '{}' should throw '{}' at {}:{}", label_,
-                        statement_, expection_, sl_.line(), sl_.column());
+                        statement_, expection_, sl_.file_name(), sl_.line());
         }
     }
 
@@ -41,7 +41,7 @@ namespace probare
             std::rethrow_exception(std::current_exception());
         } catch (...) {
             TFail::fail("{} failed: '{}' should not throw at {}:{}", label_,
-                        statement_, sl_.line(), sl_.column());
+                        statement_, sl_.file_name(), sl_.line());
         }
     }
 } // namespace probare

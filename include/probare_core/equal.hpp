@@ -18,7 +18,7 @@ namespace probare
             return;
         }
         TFail::fail("{} failed: '{}' is false at {}:{}", label_, condition_,
-                    sl_.line(), sl_.column());
+                    sl_.file_name(), sl_.line());
     }
 
     template <Failure TFail, typename TCondition>
@@ -30,7 +30,7 @@ namespace probare
             return;
         }
         TFail::fail("{} failed: '{}' is true at {}:{}", label_, condition_,
-                    sl_.line(), sl_.column());
+                    sl_.file_name(), sl_.line());
     }
 
     template <Failure TFail, typename TExpected, typename TActual,
@@ -51,8 +51,8 @@ namespace probare
 
         TFail::fail("{} failed: '{}' - '{}' <= '{}' at {}:{}\n\tExpected: "
                     "'{}'\n\tActual: '{}'\n\tEpsilon: '{}'\n\tDiff: '{}'",
-                    label_, expected_, actual_, epsilon_, sl_.line(),
-                    sl_.column(), e_, a_, eps_, diff);
+                    label_, expected_, actual_, epsilon_, sl_.file_name(),
+                    sl_.line(), e_, a_, eps_, diff);
     }
 
     template <Failure TFail>
@@ -67,7 +67,7 @@ namespace probare
         }
         TFail::fail("{} failed: '{}' == '{}' is false at "
                     "{}:{}\n\tExpected: '{}'\n\tActual: '{}'",
-                    label_, expected_, actual_, sl_.line(), sl_.column(), e_,
+                    label_, expected_, actual_, sl_.file_name(), sl_.line(), e_,
                     a_);
     }
 
@@ -82,7 +82,7 @@ namespace probare
         }
         TFail::fail("{} failed: '{}' does not match pattern '{}' at "
                     "{}:{}",
-                    label_, str_, pattern_, sl_.line(), sl_.column());
+                    label_, str_, pattern_, sl_.file_name(), sl_.line());
     }
 } // namespace probare
 
