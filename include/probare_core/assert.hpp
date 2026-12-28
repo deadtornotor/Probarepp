@@ -6,9 +6,11 @@
 
 #include "debug.hpp"
 #include "messages.hpp"
+#include "warnings.hpp"
 
 #define PROBARE_WARNING(...)                                                   \
-    PROBARE_SCOPE(warnings_++; PROBARE_MESSAGE("Warning: " __VA_ARGS__);       \
+    PROBARE_SCOPE(::probare::test_warnings()++;                                \
+                  PROBARE_MESSAGE("Warning: " __VA_ARGS__);                    \
                   PROBARE_DEBUG_BREAK();)
 
 /*

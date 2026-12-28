@@ -2,6 +2,7 @@
 #include "failure.hpp"
 #include "messages.hpp"
 #include "registry.hpp"
+#include "warnings.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -137,11 +138,12 @@ namespace
 
     void run(TestStats &stats_, std::string_view name_, TestFunction func_)
     {
-        uint64_t warnings{};
+        uint64_t &warnings = ::probare::test_warnings();
+        warnings = 0;
 
         PROBARE_MESSAGE("[RUNNING      ] {}", name_);
         try {
-            func_(warnings);
+            func_();
         } catch (::probare::TestFailure) {
             stats_.warnings += warnings;
             stats_.error++;
