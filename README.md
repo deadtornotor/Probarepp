@@ -215,6 +215,14 @@ record an **error**: the first failure prints a message, and the test **returns
 immediately** (the rest of the test body is skipped). A test only contributes to
 the `success` stat when it completes with neither warnings nor errors.
 
+Warnings are counted **per thread**: the runner resets the counter before each
+test and reads it when the test finishes, and since each test runs entirely on
+one thread, tests running in parallel never see each other's warnings.
+`probare::test_warnings()` returns that counter.
+
+> Note that `ASSERT_*` failures on a thread a test spawns itself increment
+> *that* thread's counter and are not attributed to the test.
+
 ### Debug breaks
 
 Define **PROBARE_DEBUG** before including probare to trigger a debugger break
@@ -237,6 +245,7 @@ Everything is found in the `probare` namespace
 | send_message()            | function                                             | Thread safe message output (stdout), supports std::format                                                                                      |
 | send_error()              | function                                             | Thread safe error output (stderr), supports std::format                                                                                        |
 | message_mutex()           | `std::mutex &`                                       | The message mutex used by the library for thread safe output, you can lock this if you have messages not comming through the message functions |
+| test_warnings()           | `uint64_t &`                                         | Per-thread warning count of the running test; `ASSERT_*` failures increment it (see ASSERT vs REQUIRE)                                         |
 
 `TestStats` holds three atomic counters: `success`, `warnings` and `error`.
 
