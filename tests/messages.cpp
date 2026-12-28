@@ -3,7 +3,7 @@
 #include <iostream>
 #include <sstream>
 
-TEST_NO_PARALLEL(send_message_writes_formatted_to_stdout)
+TEST_SERIAL(send_message_writes_formatted_to_stdout)
 {
     // Verify stdout output message
     std::ostringstream captured;
@@ -14,7 +14,7 @@ TEST_NO_PARALLEL(send_message_writes_formatted_to_stdout)
     ASSERT_STR_EQ("value: 42\n", captured.str());
 }
 
-TEST_NO_PARALLEL(send_error_writes_formatted_to_stderr)
+TEST_SERIAL(send_error_writes_formatted_to_stderr)
 {
     // Verify stderr output message
     std::ostringstream captured;

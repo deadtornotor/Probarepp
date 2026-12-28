@@ -39,7 +39,7 @@ namespace probare
         __FILE__, #name, &name, false};                                        \
     void name()
 
-#define TEST_NO_PARALLEL(name)                                                 \
+#define TEST_SERIAL(name)                                                      \
     void name();                                                               \
     static ::probare::TestRegister probare_register_##name{__FILE__, #name,    \
                                                            &name, true};       \
@@ -56,7 +56,7 @@ namespace probare
                                       provider(), false)                       \
     }
 
-#define PARAM_BIND_NO_PARALLEL(test, provider)                                 \
+#define PARAM_BIND_SERIAL(test, provider)                                      \
     static const bool probare_bind_##test__##provider                          \
     {                                                                          \
         ::probare::bind_parameterized(__FILE__, #test, #provider, &test,       \

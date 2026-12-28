@@ -189,11 +189,11 @@ This is a list of defines used by this testing library
 | Defines                | Parameters                                | Explanation                                                   |
 | ---------------------- | ----------------------------------------- | ------------------------------------------------------------- |
 | TEST                   | name                                      | Create a Test                                                 |
-| TEST_NO_PARALLEL       | name                                      | Create a Test that is forced to run serially and not parallel |
+| TEST_SERIAL            | name                                      | Create a Test that is forced to run serially and not parallel |
 | PARAM_TEST             | name, parameter declaration               | Declare a parameterized test body (see Parameterized tests)   |
 | PARAM_PROVIDER         | name, tuple element types                 | Define a provider returning `std::vector<std::tuple<...>>`    |
 | PARAM_BIND             | test, provider                            | Register one instance per provider value, run in parallel     |
-| PARAM_BIND_NO_PARALLEL | test, provider                            | Same as PARAM_BIND, but forced to run serially                |
+| PARAM_BIND_SERIAL      | test, provider                            | Same as PARAM_BIND, but forced to run serially                |
 | ASSERT_TRUE            | condition                                 | Assert something is true                                      |
 | ASSERT_FALSE           | condition                                 | Assert something is false                                     |
 | ASSERT_EQ              | expected, actual                          | Assert something is equal                                     |
@@ -304,8 +304,8 @@ selects a whole group (e.g. `--filter sum_is_commutative`).
 
 The provider's element type must match the test's parameter list. a mismatch is
 a compile error when the test is bound. A test can be bound to several
-providers, and `PARAM_BIND_NO_PARALLEL` registers its instances to run serially,
-like `TEST_NO_PARALLEL`.
+providers, and `PARAM_BIND_SERIAL` registers its instances to run serially,
+like `TEST_SERIAL`.
 
 ## Globals
 
@@ -361,7 +361,7 @@ selected tests by `test_index % shard_count == shard_index`.
 ### Parallel
 
 `probare::run_tests(stats, parallel)` takes a `parallel` flag. When `true`,
-tests flagged with `TEST_NO_PARALLEL` run first serially, then the remaining
+tests flagged with `TEST_SERIAL` run first serially, then the remaining
 tests run in parallel across up to `--cores` workers (defaulting to
 `std::thread::hardware_concurrency()`). When `false`, every test runs serially.
 
