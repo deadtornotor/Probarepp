@@ -15,13 +15,15 @@ namespace
     bool parse_uint(std::string_view, uint32_t &);
 
     bool parse_args(int argc_, char **argv_, probare::TestOptions &options_,
-                    bool &list_)
+                    bool &list_, bool &help_)
     {
         for (int i = 1; i < argc_; ++i) {
             const std::string_view arg{argv_[i]};
 
             if (arg == "--list") {
                 list_ = true;
+            } else if (arg == "--help") {
+                help_ = true;
             } else if (arg == "--serial") {
                 options_.parallel_cores = 0;
             } else if (arg == "--filter" || arg == "--skip") {
@@ -100,6 +102,21 @@ namespace
             std::cout << key.name << '\n';
         }
     }
+
+    void print_usage()
+    {
+        std::cout << "Probarepp: a small multithreaded C++ testing library\n\n"
+                  << "Usage: probarepp_test [options]\n\n"
+                  << "Options:\n"
+                  << "  --list              List all registered tests\n"
+                  << "  --serial            Run tests serially\n"
+                  << "  --filter <pattern>  Run only tests matching pattern\n"
+                  << "  --skip <pattern>    Skip tests matching pattern\n"
+                  << "  --shard <index>     Shard index to run\n"
+                  << "  --shards <count>    Total number of shards\n"
+                  << "  --cores <count>     Number of cores to use\n"
+                  << "  --help              Print this help and exit\n";
+    }
 } // namespace
 
 int main(int argc_, char **argv_)
@@ -108,8 +125,15 @@ int main(int argc_, char **argv_)
 
     probare::TestOptions options{};
     bool list{false};
-    if (!parse_args(argc_, argv_, options, list)) {
+    bool help{false};
+    if (!parse_args(argc_, argv_, options, list, help)) {
         return static_cast<int>(probare::ExitCode::UNKNOWN_FLAG);
+    }
+
+    if (help) {
+        print_usage();
+
+        return static_cast<int>(probare::ExitCode::OK);
     }
 
     if (list) {
