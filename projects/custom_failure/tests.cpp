@@ -63,7 +63,7 @@ namespace
     PROBARE_CHECK_EQ(DEMO_ERROR_EQ, ::DemoError, expected, actual)
 
 #define DEMO_ERROR_TRUE(condition)                                             \
-    PROBARE_CHECK_TRUE(DEMO_ERROR_EQ, ::DemoError, condition)
+    PROBARE_CHECK_TRUE(DEMO_ERROR_TRUE, ::DemoError, condition)
 
 #define COLLECTING_FAILURE_EQ(expected, actual)                                \
     PROBARE_CHECK_EQ(COLLECTING_FAILURE_EQ, ::CollectingFailure, expected,     \
