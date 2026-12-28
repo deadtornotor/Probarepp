@@ -1,8 +1,9 @@
 #include "run.hpp"
-#include "assert.hpp"
+
 #include "failure.hpp"
 #include "messages.hpp"
 #include "registry.hpp"
+#include "warn.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -17,10 +18,7 @@
 #include <utility>
 #include <vector>
 
-using probare::TestEntry;
 using probare::TestEntryKey;
-using probare::TestEntryMap;
-using probare::TestFailure;
 using probare::TestFunction;
 using probare::TestStats;
 

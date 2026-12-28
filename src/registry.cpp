@@ -10,8 +10,6 @@
 #include <stdexcept>
 #include <vector>
 
-using namespace probare;
-
 namespace
 {
     inline bool matches(std::string_view pattern_, std::string_view text_)
