@@ -13,14 +13,7 @@ namespace probare
             throw TestFailure{};
         }
 
-        static void fail(const std::string &message_)
-        {
-            send_error("Error: {}", message_);
-            fail();
-        }
-
         template <class... Args>
-            requires(sizeof...(Args) >= 1)
         static void fail(std::format_string<Args...> fmt_, Args &&...args_)
         {
             send_error("Error: {}",
@@ -28,6 +21,8 @@ namespace probare
             fail();
         }
     };
+
+    static_assert(Failure<Error>);
 } // namespace probare
 
 #define PROBARE_ERROR(...) ::probare::Error::fail(__VA_ARGS__)

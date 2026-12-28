@@ -1,15 +1,15 @@
 #pragma once
 
-#include "scope.hpp"
-
 #include <cmath>
 #include <regex>
 #include <source_location>
 #include <string>
 
+#include "failure.hpp"
+
 namespace probare
 {
-    template <typename TFail, typename TCondition>
+    template <Failure TFail, typename TCondition>
     void check_true(std::string_view label_, std::string_view condition_,
                     TCondition c_,
                     std::source_location sl_ = std::source_location::current())
@@ -21,7 +21,7 @@ namespace probare
                     sl_.line(), sl_.column());
     }
 
-    template <typename TFail, typename TCondition>
+    template <Failure TFail, typename TCondition>
     void check_false(std::string_view label_, std::string_view condition_,
                      TCondition c_,
                      std::source_location sl_ = std::source_location::current())
@@ -33,7 +33,7 @@ namespace probare
                     sl_.line(), sl_.column());
     }
 
-    template <typename TFail, typename TExpected, typename TActual,
+    template <Failure TFail, typename TExpected, typename TActual,
               typename TEpsilon>
     void
     check_float_eq(std::string_view label_, std::string_view expected_,
@@ -50,7 +50,7 @@ namespace probare
         }
     }
 
-    template <typename TFail>
+    template <Failure TFail>
     void
     check_string_eq(std::string_view label_, std::string_view expected_,
                     std::string_view actual_, std::string_view e_,
@@ -66,7 +66,7 @@ namespace probare
                     a_);
     }
 
-    template <typename TFail, typename TPattern>
+    template <Failure TFail, typename TPattern>
     void check_match(std::string_view label_, std::string_view pattern_,
                      const std::string &str_, TPattern p_,
                      std::source_location sl_ = std::source_location::current())

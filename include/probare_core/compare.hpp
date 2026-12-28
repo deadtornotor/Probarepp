@@ -1,14 +1,14 @@
 #pragma once
 
-#include "scope.hpp"
-
 #include <source_location>
 #include <string_view>
+
+#include "failure.hpp"
 
 namespace probare
 {
 
-    template <typename TFail, typename TExpected, typename TActual>
+    template <Failure TFail, typename TExpected, typename TActual>
     void check_eq(std::string_view label_, std::string_view expected_,
                   std::string_view actual_, TExpected e_, TActual a_,
                   std::source_location sl_ = std::source_location::current())
@@ -22,7 +22,7 @@ namespace probare
                     a_);
     }
 
-    template <typename TFail, typename TExpected, typename TActual>
+    template <Failure TFail, typename TExpected, typename TActual>
     void check_neq(std::string_view label_, std::string_view expected_,
                    std::string_view actual_, TExpected e_, TActual a_,
                    std::source_location sl_ = std::source_location::current())
@@ -36,7 +36,7 @@ namespace probare
                     a_);
     }
 
-    template <typename TFail, typename TA, typename TB>
+    template <Failure TFail, typename TA, typename TB>
     void check_gt(std::string_view label_, std::string_view a_,
                   std::string_view b_, TA a_value_, TB b_value_,
                   std::source_location sl_ = std::source_location::current())
@@ -50,7 +50,7 @@ namespace probare
                     b_value_);
     }
 
-    template <typename TFail, typename TA, typename TB>
+    template <Failure TFail, typename TA, typename TB>
     void check_gt_eq(std::string_view label_, std::string_view a_,
                      std::string_view b_, TA a_value_, TB b_value_,
                      std::source_location sl_ = std::source_location::current())
@@ -64,7 +64,7 @@ namespace probare
                     b_value_);
     }
 
-    template <typename TFail, typename TA, typename TB>
+    template <Failure TFail, typename TA, typename TB>
     void check_lt(std::string_view label_, std::string_view a_,
                   std::string_view b_, TA a_value_, TB b_value_,
                   std::source_location sl_ = std::source_location::current())
@@ -78,7 +78,7 @@ namespace probare
                     b_value_);
     }
 
-    template <typename TFail, typename TA, typename TB>
+    template <Failure TFail, typename TA, typename TB>
     void check_lt_eq(std::string_view label_, std::string_view a_,
                      std::string_view b_, TA a_value_, TB b_value_,
                      std::source_location sl_ = std::source_location::current())

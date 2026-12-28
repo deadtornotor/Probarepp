@@ -1,7 +1,6 @@
 #pragma once
 
 #include "failure.hpp"
-#include "scope.hpp"
 
 #include <exception>
 #include <source_location>
@@ -9,7 +8,7 @@
 
 namespace probare
 {
-    template <typename TFail, typename TExpection, typename TStatement>
+    template <Failure TFail, typename TExpection, typename TStatement>
     void check_throw(std::string_view label_, std::string_view statement_,
                      std::string_view expection_, TStatement stmt_,
                      std::source_location sl_ = std::source_location::current())
@@ -30,7 +29,7 @@ namespace probare
         }
     }
 
-    template <typename TFail, typename TStatement>
+    template <Failure TFail, typename TStatement>
     void
     check_no_throw(std::string_view label_, std::string_view statement_,
                    TStatement stmt_,
