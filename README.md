@@ -207,6 +207,20 @@ This is a list of defines used by this testing library
 | PROBARE_MESSAGE       | message                                   | Safely output message (thread safe)                           |
 | PROBARE_MESSAGE_ERROR | message                                   | Safely output error message (thread safe)                     |
 
+The defines are thin helpers: each one forwards to a `probare::check_*` function
+template parameterized by a severity type — `probare::Warn` for `ASSERT_*` and
+`probare::Error` for `REQUIRE_*`. All comparison, formatting and failure
+handling lives in those templates, so a failure is a real function call you can
+step through in a debugger. The templates live in the `probare` namespace and
+can be called directly.
+
+Since the defines are only thin helpers you can define your own failure struct
+and create custom error behaviour
+
+> `ASSERT_THROW`, `REQUIRE_THROW` and `*_NO_THROW` run their statement inside a
+> lambda: `return`, `break` or `goto` in the statement apply to that lambda, not
+> the test function.
+
 ### ASSERT vs REQUIRE
 
 `ASSERT_*` macros record a **warning**: each failure increments the `warnings`
@@ -233,19 +247,20 @@ or `REQUIRE_*` fails. Without it the break is a no-op.
 
 Everything is found in the `probare` namespace
 
-| Name                      | Type                                                 | functionality                                                                                                                                  |
-| ------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| test_count()              | `size_t`                                             | Number of registered tests                                                                                                                     |
-| test(size_t)              | `std::pair<TestEntryKey, TestEntry>`                 | Test at index: `.first` = key (`.file`/`.name`), `.second` = entry (`.func`/`.serial`)                                                         |
-| test(TestEntryKey)        | `TestEntry`                                          | Test for a (file, name) key                                                                                                                    |
-| test_exists(TestEntryKey) | `bool`                                               | Whether a (file, name) key is registered                                                                                                       |
-| test_select(...)          | `std::vector<TestEntryKey>`                          | Select tests by filter / skip / shard pattern (see below)                                                                                      |
-| run_tests()               | `bool run_tests(TestStats &, const TestOptions &)`   | Run tests; returns true when no errors                                                                                                         |
-| run_tests()               | `bool run_tests(TestStats &, unsigned int parallel)` | Convenience overload; `0` forces serial execution                                                                                              |
-| send_message()            | function                                             | Thread safe message output (stdout), supports std::format                                                                                      |
-| send_error()              | function                                             | Thread safe error output (stderr), supports std::format                                                                                        |
-| message_mutex()           | `std::mutex &`                                       | The message mutex used by the library for thread safe output, you can lock this if you have messages not comming through the message functions |
-| test_warnings()           | `uint64_t &`                                         | Per-thread warning count of the running test; `ASSERT_*` failures increment it (see ASSERT vs REQUIRE)                                         |
+| Name                      | Type                                                 | functionality                                                                                                                                   |
+| ------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| test_count()              | `size_t`                                             | Number of registered tests                                                                                                                      |
+| test(size_t)              | `std::pair<TestEntryKey, TestEntry>`                 | Test at index: `.first` = key (`.file`/`.name`), `.second` = entry (`.func`/`.serial`)                                                          |
+| test(TestEntryKey)        | `TestEntry`                                          | Test for a (file, name) key                                                                                                                     |
+| test_exists(TestEntryKey) | `bool`                                               | Whether a (file, name) key is registered                                                                                                        |
+| test_select(...)          | `std::vector<TestEntryKey>`                          | Select tests by filter / skip / shard pattern (see below)                                                                                       |
+| run_tests()               | `bool run_tests(TestStats &, const TestOptions &)`   | Run tests; returns true when no errors                                                                                                          |
+| run_tests()               | `bool run_tests(TestStats &, unsigned int parallel)` | Convenience overload; `0` forces serial execution                                                                                               |
+| send_message()            | function                                             | Thread safe message output (stdout), supports std::format                                                                                       |
+| send_error()              | function                                             | Thread safe error output (stderr), supports std::format                                                                                         |
+| message_mutex()           | `std::mutex &`                                       | The message mutex used by the library for thread safe output, you can lock this if you have messages not comming through the message functions  |
+| test_warnings()           | `uint64_t &`                                         | Per-thread warning count of the running test; `ASSERT_*` failures increment it (see ASSERT vs REQUIRE)                                          |
+| Warn / Error              | structs with static `fail()`                         | Severity types used by the check templates: `Warn::fail()` counts a warning and continues, `Error::fail()` throws `TestFailure` to end the test |
 
 `TestStats` holds three atomic counters: `success`, `warnings` and `error`.
 
