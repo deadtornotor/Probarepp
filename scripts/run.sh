@@ -80,16 +80,16 @@ done
 if $BUILD_FIRST; then
     case "$BUILD_DIR_TYPE" in
         Release)
-            "$SCRIPT_DIR/build.sh" release
+            "$SCRIPT_DIR/build.sh" -B "$BUILD_DIR" release
             ;;
         Debug)
-            "$SCRIPT_DIR/build.sh" debug
+            "$SCRIPT_DIR/build.sh" -B "$BUILD_DIR" debug
             ;;
         RelWithDebInfo)
-            "$SCRIPT_DIR/build.sh" reldeb
+            "$SCRIPT_DIR/build.sh" -B "$BUILD_DIR" reldeb
             ;;
         dist)
-            "$SCRIPT_DIR/build.sh"
+            "$SCRIPT_DIR/build.sh" -B "$BUILD_DIR"
             ;;
     esac
 fi

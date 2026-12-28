@@ -12,6 +12,7 @@ cd "$PROJECT_ROOT"
 BUILD_DIR="build"
 CMAKE_ARGS=()
 SANITIZERS=()
+CLEAN=false
 
 GENERATOR="Ninja Multi-Config"
 
@@ -21,10 +22,7 @@ export CXX="clang++"
 while [[ $# -gt 0 ]]; do
     case "$1" in
         clean)
-            echo "Cleaning build dir"
-            if [[ -d "$BUILD_DIR" ]]; then
-                rm "$BUILD_DIR" -r
-            fi
+            CLEAN=true
             shift
             ;;
 
@@ -83,6 +81,13 @@ while [[ $# -gt 0 ]]; do
             ;;
     esac
 done
+
+if $CLEAN; then
+    echo "Cleaning build dir"
+    if [[ -d "$BUILD_DIR" ]]; then
+        rm "$BUILD_DIR" -r
+    fi
+fi
 
 if ((${#SANITIZERS[@]})); then
     SAN_FLAGS="$(IFS=,; echo "${SANITIZERS[*]}")"
