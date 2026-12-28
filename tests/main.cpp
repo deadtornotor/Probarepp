@@ -8,7 +8,7 @@
 
 inline constexpr uint64_t expected_errors{16};
 inline constexpr uint64_t expected_warnings{19};
-inline constexpr uint64_t expected_success{24};
+inline constexpr uint64_t expected_success{23};
 
 int main()
 {

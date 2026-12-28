@@ -4,6 +4,7 @@
 
 #include "_registry.hpp"
 
+#include <cstdlib>
 #include <format>
 #include <iterator>
 #include <mutex>
@@ -89,7 +90,7 @@ namespace probare
             const std::string message{std::format(
                 "{} ({}) signature already registered", name_, filename_)};
             PROBARE_MESSAGE_ERROR(message);
-            throw std::runtime_error(message);
+            std::abort();
         }
 
         const TestEntry entry{function_, serial_};
