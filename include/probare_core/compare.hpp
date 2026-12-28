@@ -95,10 +95,10 @@ namespace probare
 } // namespace probare
 
 #define PROBARE_CHECK_EQ(NAME, FAILURE, EXPECTED, ACTUAL)                      \
-    ::probare::check_eq<FAILURE>(#NAME, #EXPECTED, #ACTUAL, ACTUAL, EXPECTED)
+    ::probare::check_eq<FAILURE>(#NAME, #EXPECTED, #ACTUAL, EXPECTED, ACTUAL)
 
 #define PROBARE_CHECK_NEQ(NAME, FAILURE, EXPECTED, ACTUAL)                     \
-    ::probare::check_neq<FAILURE>(#NAME, #EXPECTED, #ACTUAL, ACTUAL, EXPECTED)
+    ::probare::check_neq<FAILURE>(#NAME, #EXPECTED, #ACTUAL, EXPECTED, ACTUAL)
 
 #define PROBARE_CHECK_GT(NAME, FAILURE, A, B)                                  \
     ::probare::check_gt<FAILURE>(#NAME, #A, #B, A, B)
