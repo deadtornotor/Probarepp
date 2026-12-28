@@ -1,0 +1,32 @@
+#include "version.hpp"
+
+namespace
+{
+    static const char *gp_major_version = "@PROJECT_VERSION_MAJOR@";
+    static const char *gp_minor_version = "@PROJECT_VERSION_MINOR@";
+    static const char *gp_patch_version = "@PROJECT_VERSION_PATCH@";
+    static const char *gp_version = "@PROJECT_VERSION@";
+} // namespace
+
+namespace probare
+{
+    const char *Version::major()
+    {
+        return gp_major_version;
+    }
+
+    const char *Version::minor()
+    {
+        return gp_minor_version;
+    }
+
+    const char *Version::patch()
+    {
+        return gp_patch_version;
+    }
+
+    const char *Version::version()
+    {
+        return gp_version;
+    }
+} // namespace probare

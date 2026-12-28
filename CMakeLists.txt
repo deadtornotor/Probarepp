@@ -74,6 +74,13 @@ endforeach()
 # Source files
 # ==============================================================================
 
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/version.cpp.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/src/version.cpp"
+    @ONLY
+)
+
+
 file(GLOB_RECURSE SRC_FILES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.[ch]pp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.[ch]"
@@ -95,6 +102,7 @@ add_library(
     ${PROJECT_NAME} STATIC
     ${SRC_FILES}
     ${INCLUDE_FILES}
+    "${CMAKE_CURRENT_BINARY_DIR}/src/version.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/include/probare"
 )
 
@@ -109,11 +117,12 @@ target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_20)
 # Mark the header as a public interface
 target_include_directories(${PROJECT_NAME}
     PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/src"
-        "${CMAKE_CURRENT_SOURCE_DIR}/include/probare_core"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/probare_core"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_CURRENT_BINARY_DIR}/src"
 )
 
 # ====================================================================
@@ -208,9 +217,9 @@ install(
     DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/include/"
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
     FILES_MATCHING
-        PATTERN "probare"
-        PATTERN "*.hpp"
-        PATTERN "*.h"
+    PATTERN "probare"
+    PATTERN "*.hpp"
+    PATTERN "*.h"
 )
 
 configure_file(
@@ -221,9 +230,9 @@ configure_file(
 
 install(
     FILES
-        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/probareppConfig.cmake"
-        "${CMAKE_CURRENT_BINARY_DIR}/probareppConfigVersion.cmake"
-        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ProbareTest.cmake"
-        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CompilerOptions.cmake"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/probareppConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/probareppConfigVersion.cmake"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ProbareTest.cmake"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CompilerOptions.cmake"
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
 )
