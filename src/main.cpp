@@ -99,7 +99,12 @@ namespace
     {
         std::scoped_lock lock(probare::test_map_mutex());
         for (const auto &[key, entry] : probare::test_map_internal()) {
-            std::cout << key.name << '\n';
+            if (entry.serial) {
+                std::cout << "(S) ";
+            } else {
+                std::cout << "(P) ";
+            }
+            std::cout << key.name + '\n';
         }
     }
 
