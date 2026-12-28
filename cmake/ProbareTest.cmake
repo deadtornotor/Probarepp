@@ -55,6 +55,16 @@ function(add_probare_test TARGET)
         message(FATAL_ERROR "add_probare_test: unexpected arguments: ${PROBARE_ADD_TEST_UNPARSED_ARGUMENTS}")
     endif()
 
+    # Linking probarepp raises this target to C++20 via the library's PUBLIC
+    # cxx_std_20. If the consumer explicitly pinned a lower standard, that
+    # upgrade is silent — warn instead.
+    get_target_property(PROBARE_ADD_TEST_CXX_STANDARD ${TARGET} CXX_STANDARD)
+    if(PROBARE_ADD_TEST_CXX_STANDARD MATCHES "^[0-9]+$" AND PROBARE_ADD_TEST_CXX_STANDARD LESS 20)
+        message(AUTHOR_WARNING
+            "probarepp requires C++20 but ${TARGET} pins C++${PROBARE_ADD_TEST_CXX_STANDARD}; "
+            "it will be raised to C++20 by CMake.")
+    endif()
+
     _probare_test_library(PROBARE_TEST_LIBRARY)
 
     probare_setup_target_compiler_options(${TARGET})

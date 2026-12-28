@@ -23,7 +23,7 @@ cmake_minimum_required(VERSION 4.0)
 
 project(
     ${PROJECT_NAME}
-    VERSION 0.0.1
+    VERSION 1.3.0
     DESCRIPTION "Small and simple multithreaded c++ testing library"
     LANGUAGES CXX
 )
@@ -99,6 +99,12 @@ add_library(
 )
 
 probare_setup_target_compiler_options(${PROJECT_NAME})
+
+# Propagate the C++20 requirement to every consumer that links probarepp
+# (FetchContent / find_package / add_probare_test). CMake raises a consumer
+# that pins a lower standard up to C++20, and errors out if the compiler does
+# not support C++20 at all.
+target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_20)
 
 # Mark the header as a public interface
 target_include_directories(${PROJECT_NAME}
@@ -207,9 +213,16 @@ install(
         PATTERN "*.h"
 )
 
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/probareppConfigVersion.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/probareppConfigVersion.cmake"
+    @ONLY
+)
+
 install(
     FILES
         "${CMAKE_CURRENT_SOURCE_DIR}/cmake/probareppConfig.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/probareppConfigVersion.cmake"
         "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ProbareTest.cmake"
         "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CompilerOptions.cmake"
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
