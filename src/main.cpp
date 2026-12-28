@@ -129,6 +129,11 @@ int main(int argc_, char **argv_)
                   << ") exceeds shard count (" << options.shard_count << ")\n";
 
         return static_cast<int>(probare::ExitCode::BAD_ARGUMENT);
+    } else if (!options.shard_count && options.shard_index) {
+        std::cerr
+            << "error: shard index specified without shard count (--shards)\n";
+
+        return static_cast<int>(probare::ExitCode::BAD_ARGUMENT);
     }
 
     probare::TestStats stats{};
