@@ -1,4 +1,4 @@
-#include "warnings.hpp"
+#include "warn.hpp"
 
 namespace
 {
@@ -7,7 +7,7 @@ namespace
 
 namespace probare
 {
-    uint64_t &test_warnings()
+    uint64_t &Warn::test_warnings()
     {
         return test_warnings_instance;
     }

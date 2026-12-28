@@ -2,54 +2,112 @@
 
 #include "scope.hpp"
 
-#define PROBARE_ASSERT_EQ(NAME, FAILURE, EXPECTED, ACTUAL)                     \
-    PROBARE_SCOPE(const auto e{EXPECTED}; const auto a{ACTUAL}; if (e != a) {  \
-        FAILURE(#NAME " failed: '" #EXPECTED "' != '" #ACTUAL                  \
-                      "' is false at {}:{}\n"                                  \
-                      "\tExpected: '{}'\n\tActual: '{}'",                      \
-                __FILE__, __LINE__, e, a);                                     \
-    })
+#include <source_location>
+#include <string_view>
 
-#define PROBARE_ASSERT_NEQ(NAME, FAILURE, EXPECTED, ACTUAL)                    \
-    PROBARE_SCOPE(const auto e{EXPECTED}; const auto a{ACTUAL}; if (e == a) {  \
-        FAILURE(#NAME " failed: '" #EXPECTED "' == '" #ACTUAL                  \
-                      "' is false at {}:{}\n"                                  \
-                      "\tValues: '{}' | '{}'",                                 \
-                __FILE__, __LINE__, e, a);                                     \
-    })
+namespace probare
+{
 
-#define PROBARE_ASSERT_GT(NAME, FAILURE, A, B)                                 \
-    PROBARE_SCOPE(                                                             \
-        const auto val_a{A}; const auto val_b{B}; if (!((val_a) > (val_b))) {  \
-            FAILURE(#NAME " failed: '" #A "' > '" #B "' is false at {}:{}\n"   \
-                          "\ta: '{}'\n"                                        \
-                          "\tb: '{}'",                                         \
-                    __FILE__, __LINE__, val_a, val_b);                         \
-        })
+    template <typename TFail, typename TExpected, typename TActual>
+    void check_eq(std::string_view label_, std::string_view expected_,
+                  std::string_view actual_, TExpected e_, TActual a_,
+                  std::source_location sl_ = std::source_location::current())
+    {
+        if (e_ == a_) {
+            return;
+        }
+        TFail::fail("{} failed: '{}' == '{}' is false at {}:{}\n\tExpected: "
+                    "'{}'\n\tActual: '{}'",
+                    label_, expected_, actual_, sl_.line(), sl_.column(), e_,
+                    a_);
+    }
 
-#define PROBARE_ASSERT_LT(NAME, FAILURE, A, B)                                 \
-    PROBARE_SCOPE(                                                             \
-        const auto val_a{A}; const auto val_b{B}; if (!((val_a) < (val_b))) {  \
-            FAILURE(#NAME " failed: '" #A "' < '" #B "' is false at {}:{}\n"   \
-                          "\ta: '{}'\n"                                        \
-                          "\tb: '{}'",                                         \
-                    __FILE__, __LINE__, val_a, val_b);                         \
-        })
+    template <typename TFail, typename TExpected, typename TActual>
+    void check_neq(std::string_view label_, std::string_view expected_,
+                   std::string_view actual_, TExpected e_, TActual a_,
+                   std::source_location sl_ = std::source_location::current())
+    {
+        if (e_ != a_) {
+            return;
+        }
+        TFail::fail("{} failed: '{}' != '{}' is false at {}:{}\n\tExpected: "
+                    "'{}'\n\tActual: '{}'",
+                    label_, expected_, actual_, sl_.line(), sl_.column(), e_,
+                    a_);
+    }
 
-#define PROBARE_ASSERT_GT_EQ(NAME, FAILURE, A, B)                              \
-    PROBARE_SCOPE(                                                             \
-        const auto val_a{A}; const auto val_b{B}; if (!((val_a) >= (val_b))) { \
-            FAILURE(#NAME " failed: '" #A "' >= '" #B "' is false at {}:{}\n"  \
-                          "\ta: '{}'\n"                                        \
-                          "\tb: '{}'",                                         \
-                    __FILE__, __LINE__, val_a, val_b);                         \
-        })
+    template <typename TFail, typename TA, typename TB>
+    void check_gt(std::string_view label_, std::string_view a_,
+                  std::string_view b_, TA a_value_, TB b_value_,
+                  std::source_location sl_ = std::source_location::current())
+    {
+        if (a_value_ > b_value_) {
+            return;
+        }
+        TFail::fail("{} failed: '{}' > '{}' is false at {}:{}\n\ta: "
+                    "'{}'\n\tb: '{}'",
+                    label_, a_, b_, sl_.line(), sl_.column(), a_value_,
+                    b_value_);
+    }
 
-#define PROBARE_ASSERT_LT_EQ(NAME, FAILURE, A, B)                              \
-    PROBARE_SCOPE(                                                             \
-        const auto val_a{A}; const auto val_b{B}; if (!((val_a) <= (val_b))) { \
-            FAILURE(#NAME " failed: '" #A "' <= '" #B "' is false at {}:{}\n"  \
-                          "\ta: '{}'\n"                                        \
-                          "\tb: '{}'",                                         \
-                    __FILE__, __LINE__, val_a, val_b);                         \
-        })
+    template <typename TFail, typename TA, typename TB>
+    void check_gt_eq(std::string_view label_, std::string_view a_,
+                     std::string_view b_, TA a_value_, TB b_value_,
+                     std::source_location sl_ = std::source_location::current())
+    {
+        if (a_value_ >= b_value_) {
+            return;
+        }
+        TFail::fail("{} failed: '{}' >= '{}' is false at {}:{}\n\ta: "
+                    "'{}'\n\tb: '{}'",
+                    label_, a_, b_, sl_.line(), sl_.column(), a_value_,
+                    b_value_);
+    }
+
+    template <typename TFail, typename TA, typename TB>
+    void check_lt(std::string_view label_, std::string_view a_,
+                  std::string_view b_, TA a_value_, TB b_value_,
+                  std::source_location sl_ = std::source_location::current())
+    {
+        if (a_value_ < b_value_) {
+            return;
+        }
+        TFail::fail("{} failed: '{}' < '{}' is false at {}:{}\n\ta: "
+                    "'{}'\n\tb: '{}'",
+                    label_, a_, b_, sl_.line(), sl_.column(), a_value_,
+                    b_value_);
+    }
+
+    template <typename TFail, typename TA, typename TB>
+    void check_lt_eq(std::string_view label_, std::string_view a_,
+                     std::string_view b_, TA a_value_, TB b_value_,
+                     std::source_location sl_ = std::source_location::current())
+    {
+        if (a_value_ <= b_value_) {
+            return;
+        }
+        TFail::fail("{} failed: '{}' <= '{}' is false at {}:{}\n\ta: "
+                    "'{}'\n\tb: '{}'",
+                    label_, a_, b_, sl_.line(), sl_.column(), a_value_,
+                    b_value_);
+    }
+
+} // namespace probare
+
+#define PROBARE_CHECK_EQ(NAME, FAILURE, EXPECTED, ACTUAL)                      \
+    ::probare::check_eq<FAILURE>(#NAME, #EXPECTED, #ACTUAL, ACTUAL, EXPECTED)
+
+#define PROBARE_CHECK_NEQ(NAME, FAILURE, EXPECTED, ACTUAL)                     \
+    ::probare::check_neq<FAILURE>(#NAME, #EXPECTED, #ACTUAL, ACTUAL, EXPECTED)
+
+#define PROBARE_CHECK_GT(NAME, FAILURE, A, B)                                  \
+    ::probare::check_gt<FAILURE>(#NAME, #A, #B, A, B)
+
+#define PROBARE_CHECK_GT_EQ(NAME, FAILURE, A, B)                               \
+    ::probare::check_gt_eq<FAILURE>(#NAME, #A, #B, A, B)
+
+#define PROBARE_CHECK_LT(NAME, FAILURE, A, B)                                  \
+    ::probare::check_lt<FAILURE>(#NAME, #A, #B, A, B)
+
+#define PROBARE_CHECK_LT_EQ(NAME, FAILURE, A, B)                               \
+    ::probare::check_lt_eq<FAILURE>(#NAME, #A, #B, A, B)
