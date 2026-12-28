@@ -162,6 +162,13 @@ if(${PROJECT}_TEST)
         DIR "projects/demo"
         MAIN
     )
+
+    set(CUSTOM_FAILURE_DEMO_PROJECT_NAME "${PROJECT_NAME}_test_custom_failure")
+    create_probare_test(
+        ${CUSTOM_FAILURE_DEMO_PROJECT_NAME}
+        DIR "projects/custom_failure"
+        MAIN
+    )
 endif()
 
 # ====================================================================
