@@ -144,7 +144,7 @@ Other options: PROBAREPP_SANITIZER (OFF), PROBAREPP_UNITY (OFF), PROBAREPP_TIDY
 ### Add test executables
 
 The simplest way to add a test executable is `create_probare_test`, which globs
-all `.cpp/.c/.h/.hpp` files in a directory and wires the target up with
+all `.cpp/.h/.hpp` files in a directory and wires the target up with
 probarepp and ctest:
 
 ```cmake

@@ -103,7 +103,6 @@ function(create_probare_test TARGET)
             "${PROBARE_TEST_DIR}/*.hpp"
             "${PROBARE_TEST_DIR}/*.cpp"
             "${PROBARE_TEST_DIR}/*.h"
-            "${PROBARE_TEST_DIR}/*.c"
         )
 
         if(NOT PROBARE_TEST_GLOBBED)
