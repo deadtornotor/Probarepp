@@ -31,14 +31,14 @@ alpine-build:
   stage: build
   extends: .alpine-template
   before_script:
-    - mkdir -p build
-    - cd build
+    - ./scripts/configure.sh
   script:
-    - cmake ..
-    - cmake --build . --parallel $(nproc)
+    - ./scripts/build.sh
   artifacts:
     paths:
-      - build/probarepp_test
+      - build/Debug/*
+      - build/Release/*
+      - build/RelWithDebInfo/*
 
 alpine-test:
   stage: test
@@ -46,5 +46,7 @@ alpine-test:
   dependencies:
     - alpine-build
   script:
-    - build/probarepp_test
+    - scripts/test.sh debug
+    - scripts/test.sh release
+    - scripts/test.sh reldeb
 
