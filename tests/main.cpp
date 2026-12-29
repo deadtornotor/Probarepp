@@ -3,15 +3,15 @@
 
 #include <cstdint>
 #include <probare>
+#include <probare_core/report.hpp>
 #include <probare_core/run.hpp>
 
-#include <chrono>
 #include <iostream>
 #include <ostream>
 
 inline constexpr uint64_t expected_errors{16};
 inline constexpr uint64_t expected_warnings{19};
-inline constexpr uint64_t expected_success{23};
+inline constexpr uint64_t expected_success{24};
 
 enum class ExitCode {
     SUCCESS = static_cast<int>(probare::ExitCode::OK),
@@ -90,7 +90,8 @@ int main(int argc_, char **argv_)
     std::cout << "[SUCCESS]  ---- " << summary.stats.success << '\n';
     std::cout << "[WARNINGS] ---- " << summary.stats.warnings << '\n';
     std::cout << "[ERRORS]   ---- " << summary.stats.error << '\n';
-    std::cout << "[DURATION] ---- " << summary.duration << "\n";
+    std::cout << "[DURATION] ---- "
+              << probare::format_duration(summary.duration) << "\n";
 
     if (summary.stats.error) {
     } else if (summary.stats.warnings) {

@@ -1,5 +1,6 @@
 #include "_interrupt.hpp"
 #include "probare_core/registry.hpp"
+#include "probare_core/report.hpp"
 #include "probare_core/run.hpp"
 
 #include "_args.hpp"
@@ -53,7 +54,8 @@ int main(int argc_, char **argv_)
     std::cout << "[SUCCESS]  ---- " << summary.stats.success << '\n';
     std::cout << "[WARNINGS] ---- " << summary.stats.warnings << '\n';
     std::cout << "[ERRORS]   ---- " << summary.stats.error << '\n';
-    std::cout << "[DURATION] ---- " << summary.duration << "\n";
+    std::cout << "[DURATION] ---- "
+              << probare::format_duration(summary.duration) << "\n";
 
     if (summary.stats.error) {
         std::cerr << "Tests completed with errors\n";
