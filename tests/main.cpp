@@ -1,3 +1,6 @@
+#include "_args.hpp"
+#include "_interrupt.hpp"
+
 #include <cstdint>
 #include <probare>
 #include <probare_core/run.hpp>
@@ -10,59 +13,91 @@ inline constexpr uint64_t expected_errors{16};
 inline constexpr uint64_t expected_warnings{19};
 inline constexpr uint64_t expected_success{23};
 
-int main()
+enum class ExitCode {
+    SUCCESS = static_cast<int>(probare::ExitCode::OK),
+    TOO_MANY_PASSES = static_cast<int>(probare::ExitCode::COUNT),
+    TOO_MANY_WARNINGS,
+    TOO_MANY_ERRORS,
+};
+
+int main(int argc_, char **argv_)
 {
-    auto start_time = std::chrono::high_resolution_clock::now();
+    probare::TestOptions options{};
+    bool list{false};
+    bool help{false};
+    if (!parse_args(argc_, argv_, options, list, help)) {
+        return static_cast<int>(probare::ExitCode::UNKNOWN_FLAG);
+    }
 
-    probare::TestStats stats;
-    probare::run_tests(stats, true);
+    if (help) {
+        ::probare::print_usage();
 
-    auto end_time = std::chrono::high_resolution_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(
-        end_time - start_time);
+        return static_cast<int>(probare::ExitCode::OK);
+    }
 
-    int exit_code{};
+    if (list) {
+        ::probare::list_tests();
 
-    if (stats.success != expected_success) {
+        return static_cast<int>(probare::ExitCode::OK);
+    }
+
+    if (options.shard_count && (options.shard_count > probare::test_count())) {
+        std::cerr << "error: shard count (" << options.shard_count
+                  << ") exceeds test count (" << probare::test_count() << ")\n";
+
+        return static_cast<int>(probare::ExitCode::BAD_ARGUMENT);
+    } else if (options.shard_count &&
+               (options.shard_index >= options.shard_count)) {
+        std::cerr << "error: shard index (" << options.shard_index
+                  << ") exceeds shard count (" << options.shard_count << ")\n";
+
+        return static_cast<int>(probare::ExitCode::BAD_ARGUMENT);
+    } else if (!options.shard_count && options.shard_index) {
+        std::cerr
+            << "error: shard index specified without shard count (--shards)\n";
+
+        return static_cast<int>(probare::ExitCode::BAD_ARGUMENT);
+    }
+
+    probare::TestSummary summary{};
+    bool ok = probare::run_tests(summary, options);
+
+    ExitCode exit_code{ExitCode::SUCCESS};
+
+    if (summary.stats.success != expected_success) {
         std::cout << "\n[ERROR]         Expected " << expected_success
                   << " tests to pass\n";
-        std::cout << "[ERROR]         Passed " << stats.success << " tests\n";
-        exit_code = -3;
+        std::cout << "[ERROR]         Passed " << summary.stats.success
+                  << " tests\n";
+        exit_code = ExitCode::TOO_MANY_PASSES;
     }
-    if (stats.warnings != expected_warnings) {
+    if (summary.stats.warnings != expected_warnings) {
         std::cout << "\n[ERROR]         Expected " << expected_warnings
                   << " warnings\n";
-        std::cout << "[ERROR]         Had " << stats.warnings << " warnings\n";
-        exit_code = -2;
+        std::cout << "[ERROR]         Had " << summary.stats.warnings
+                  << " warnings\n";
+        exit_code = ExitCode::TOO_MANY_WARNINGS;
     }
-    if (stats.error != expected_errors) {
+    if (summary.stats.error != expected_errors) {
         std::cout << "\n[ERROR]         Expected " << expected_errors
                   << " fails to error\n";
-        std::cout << "[ERROR]         " << stats.error << " tests error\n";
-        exit_code = -1;
+        std::cout << "[ERROR]         " << summary.stats.error
+                  << " tests error\n";
+        exit_code = ExitCode::TOO_MANY_ERRORS;
     }
+
     std::cout << "\n=== Summary ===\n";
-    std::cout << "[SUCCESS]  ---- " << stats.success << '\n';
-    std::cout << "[WARNINGS] ---- " << stats.warnings << '\n';
-    std::cout << "[ERRORS]   ---- " << stats.error << '\n';
-    std::cout << "[DURATION] ---- " << duration.count() << " ms" << std::endl;
+    std::cout << "[SUCCESS]  ---- " << summary.stats.success << '\n';
+    std::cout << "[WARNINGS] ---- " << summary.stats.warnings << '\n';
+    std::cout << "[ERRORS]   ---- " << summary.stats.error << '\n';
+    std::cout << "[DURATION] ---- " << summary.duration << "\n";
 
-    return exit_code;
-}
+    if (summary.stats.error) {
+    } else if (summary.stats.warnings) {
+    } else if (!ok || ::probare::stop_requested()) {
+        std::cerr << "Tests were interrupted\n";
+        return static_cast<int>(probare::ExitCode::INTERRUPTED);
+    }
 
-TEST(self_test_sample)
-{
-    ASSERT_FLOAT_EQ(0.1 + 0.2, 0.3, 1e-9);
-    ASSERT_STR_EQ("abc", std::string("abc"));
-    ASSERT_MATCH("file_123.txt", "^file_\\d+\\.txt$");
-    ASSERT_TRUE(true);
-    ASSERT_FALSE(false);
-    ASSERT_TRUE(!false);
-    ASSERT_FALSE(!true);
-
-    ASSERT_EQ(5, 2 + 3);
-    ASSERT_NEQ(5, 3 + 3);
-
-    ASSERT_THROW(throw std::runtime_error("oops"), std::runtime_error);
-    ASSERT_NO_THROW(int x = 42; (void)x;);
+    return static_cast<int>(exit_code);
 }

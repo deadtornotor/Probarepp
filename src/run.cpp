@@ -3,6 +3,7 @@
 #include "failure.hpp"
 #include "messages.hpp"
 #include "registry.hpp"
+#include "summary.hpp"
 #include "tests.hpp"
 #include "warn.hpp"
 
@@ -16,28 +17,30 @@
 #include <exception>
 #include <mutex>
 #include <queue>
+#include <ratio>
 #include <stop_token>
 #include <string>
-#include <string_view>
 #include <thread>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
+using probare::TestEntry;
 using probare::TestEntryKey;
 using probare::TestFunction;
+using probare::TestResult;
 using probare::TestStats;
+using probare::TestStatus;
+using probare::TestSummary;
 
 namespace
 {
-    struct Entry {
-        std::string_view name;
-        TestFunction func;
-    };
+    using Entry = std::pair<TestEntryKey, TestEntry>;
 
-    void run_tests_parallel(TestStats &stats_,
+    void run_tests_parallel(TestSummary &summary_,
                             const std::vector<TestEntryKey> &tests_,
                             size_t cores_, std::atomic<std::size_t> &executed_);
-    void run_tests_serial(TestStats &stats_,
+    void run_tests_serial(TestSummary &summary_,
                           const std::vector<TestEntryKey> &tests_,
                           std::atomic<std::size_t> &executed_);
 
@@ -45,7 +48,7 @@ namespace
 
 namespace probare
 {
-    bool run_tests(TestStats &stats_, const TestOptions &options_)
+    bool run_tests(TestSummary &summary_, const TestOptions &options_)
     {
         const std::vector<TestEntryKey> tests{
             probare::test_select(options_.filters, options_.skips,
@@ -54,12 +57,18 @@ namespace probare
         std::atomic<std::size_t> executed{0};
         const InterruptGuard guard{};
 
+        auto start_time = std::chrono::high_resolution_clock::now();
+
         if (options_.parallel_cores) {
-            run_tests_parallel(stats_, tests, options_.parallel_cores,
+            run_tests_parallel(summary_, tests, options_.parallel_cores,
                                executed);
         } else {
-            run_tests_serial(stats_, tests, executed);
+            run_tests_serial(summary_, tests, executed);
         }
+        auto end_time = std::chrono::high_resolution_clock::now();
+        summary_.duration =
+            std::chrono::duration_cast<std::chrono::nanoseconds>(end_time -
+                                                                 start_time);
 
         if (stop_requested() && executed.load() < tests.size()) {
             PROBARE_MESSAGE("[INTERRUPTED] ran {} of {} selected tests",
@@ -67,17 +76,35 @@ namespace probare
             return false;
         }
 
-        return stats_.error == 0;
+        return summary_.stats.error == 0;
     }
 
 } // namespace probare
 
 namespace
 {
-    void run(TestStats &stats_, std::string_view name_, TestFunction func_,
-             std::atomic<std::size_t> &executed_);
+    TestResult run(const std::string &file_, const std::string &name_,
+                   TestFunction func_, std::atomic<std::size_t> &executed_);
 
-    void run_tests_parallel(TestStats &stats_,
+    void update_stats(TestStats &stats_, const TestResult &result_)
+    {
+        switch (result_.status) {
+        case TestStatus::PASSED:
+            stats_.success++;
+            return;
+        case TestStatus::FAILED:
+            stats_.error++;
+        case TestStatus::WARNED:
+            stats_.warnings += result_.warnings;
+            return;
+        case TestStatus::NOT_RUN:
+            break;
+        }
+
+        return;
+    }
+
+    void run_tests_parallel(TestSummary &summary_,
                             const std::vector<TestEntryKey> &tests_,
                             size_t cores_, std::atomic<std::size_t> &executed_)
     {
@@ -86,17 +113,19 @@ namespace
         std::vector<Entry> serial_tests;
 
         const auto test_entries{probare::tests(tests_)};
-
         for (size_t i{0}; i < tests_.size(); ++i) {
             const auto &key{tests_[i]};
             const auto &entry{test_entries[i]};
 
             if (entry.serial) {
-                serial_tests.emplace_back(key.name, entry.func);
+                serial_tests.emplace_back(key, entry);
             } else {
-                parallel_queue.emplace(key.name, entry.func);
+                parallel_queue.emplace(key, entry);
             }
         }
+
+        summary_.results.resize(tests_.size());
+        std::atomic_size_t summary_index{};
 
         PROBARE_MESSAGE("Running serial tests...");
         // Run Serial tests
@@ -105,7 +134,11 @@ namespace
                 break;
             }
 
-            run(stats_, entry.name, entry.func, executed_);
+            const TestResult result = run(entry.first.file, entry.first.name,
+                                          entry.second.func, executed_);
+
+            update_stats(summary_.stats, result);
+            summary_.results[summary_index++] = result;
         }
 
         if (::probare::stop_requested()) {
@@ -128,7 +161,12 @@ namespace
                     entry = std::move(parallel_queue.front());
                     parallel_queue.pop();
                 }
-                run(stats_, entry.name, entry.func, executed_);
+                const TestResult result =
+                    run(entry.first.file, entry.first.name, entry.second.func,
+                        executed_);
+
+                update_stats(summary_.stats, result);
+                summary_.results[summary_index++] = result;
             }
         };
 
@@ -149,11 +187,12 @@ namespace
         }
     }
 
-    void run_tests_serial(TestStats &stats_,
+    void run_tests_serial(TestSummary &summary_,
                           const std::vector<TestEntryKey> &tests_,
                           std::atomic<std::size_t> &executed_)
     {
         const auto test_entries{probare::tests(tests_)};
+        summary_.results.resize(tests_.size());
 
         for (size_t i{0}; i < tests_.size(); ++i) {
             if (::probare::stop_requested()) {
@@ -163,13 +202,19 @@ namespace
             const auto &key{tests_[i]};
             const auto &entry{test_entries[i]};
 
-            run(stats_, key.name, entry.func, executed_);
+            const TestResult result =
+                run(key.file, key.name, entry.func, executed_);
+
+            update_stats(summary_.stats, result);
+            summary_.results[i++] = result;
         }
     }
 
-    void run(TestStats &stats_, std::string_view name_, TestFunction func_,
-             std::atomic<std::size_t> &executed_)
+    TestResult run(const std::string &file_, const std::string &name_,
+                   TestFunction func_, std::atomic<std::size_t> &executed_)
     {
+        TestResult result{file_, name_};
+
         ++executed_;
         ::probare::set_current_test(name_);
         uint64_t &warnings = ::probare::test_warnings();
@@ -179,30 +224,32 @@ namespace
         try {
             func_();
         } catch (::probare::TestFailure) {
-            stats_.warnings += warnings;
-            stats_.error++;
+            result.warnings = warnings;
+            result.status = TestStatus::FAILED;
             PROBARE_MESSAGE("[        ERROR] {} exited with error", name_);
-            return;
+            return result;
         } catch (const std::exception &ex) {
             PROBARE_MESSAGE("[  EXCEPTION  ] {} exited with exception: {}",
                             name_, ex.what());
-            stats_.warnings += warnings;
-            stats_.error++;
-            return;
+            result.warnings = warnings;
+            result.status = TestStatus::FAILED;
+            return result;
         } catch (...) {
             PROBARE_MESSAGE("[  EXCEPTION  ] {} exited with unknown exception.",
                             name_);
-            stats_.warnings += warnings;
-            stats_.error++;
-            return;
+            result.warnings = warnings;
+            result.status = TestStatus::FAILED;
+            return result;
         }
 
         if (warnings) {
-            stats_.warnings += warnings;
+            result.warnings = warnings;
+            result.status = TestStatus::WARNED;
             PROBARE_MESSAGE("[   WARNING   ] {} finished with warnings", name_);
-            return;
+            return result;
         }
         PROBARE_MESSAGE("[         DONE] {}", name_);
-        stats_.success++;
+        result.status = TestStatus::PASSED;
+        return result;
     }
 } // namespace

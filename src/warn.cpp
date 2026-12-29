@@ -7,7 +7,7 @@ namespace
 
 namespace probare
 {
-    uint64_t &Warn::test_warnings()
+    uint64_t &Warn::warnings()
     {
         return test_warnings_instance;
     }

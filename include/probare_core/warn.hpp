@@ -11,7 +11,7 @@ namespace probare
     struct Warn {
         static void fail()
         {
-            ++test_warnings();
+            ++warnings();
             PROBARE_DEBUG_BREAK();
         }
 
@@ -26,14 +26,14 @@ namespace probare
         /*
          * Per-thread warning count for the currently running test
          */
-        static uint64_t &test_warnings();
+        static uint64_t &warnings();
     };
 
     static_assert(Failure<Warn>);
 
     inline uint64_t &test_warnings()
     {
-        return Warn::test_warnings();
+        return Warn::warnings();
     }
 
 } // namespace probare

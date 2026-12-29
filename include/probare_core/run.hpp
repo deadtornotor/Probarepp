@@ -1,19 +1,14 @@
 #pragma once
 
-#include <atomic>
 #include <cstdint>
 #include <string>
 #include <thread>
 #include <vector>
 
+#include "summary.hpp"
+
 namespace probare
 {
-    struct TestStats {
-        std::atomic_uint64_t success{};
-        std::atomic_uint64_t warnings{};
-        std::atomic_uint64_t error{};
-    };
-
     struct TestOptions {
         std::vector<std::string> filters{};
         std::vector<std::string> skips{};
@@ -28,17 +23,19 @@ namespace probare
         WARNINGS,
         ERRORS,
         INTERRUPTED,
+
+        COUNT,
     };
 
-    bool run_tests(TestStats &stats_, const TestOptions &options_);
+    bool run_tests(TestSummary &summary_, const TestOptions &options_);
 
-    inline bool run_tests(TestStats &stats_, unsigned int parallel_)
+    inline bool run_tests(TestSummary &summary_, unsigned int parallel_)
     {
         TestOptions options{};
         if (!parallel_) {
             options.parallel_cores = 0;
         }
-        return run_tests(stats_, options);
+        return run_tests(summary_, options);
     }
 
 } // namespace probare

@@ -171,12 +171,19 @@ if(${PROJECT}_TEST)
         DIR "tests"
     )
 
+    target_include_directories(${TEST_PROJECT_NAME}
+        PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+
+
     set(DEMO_PROJECT_NAME "${PROJECT_NAME}_test_demo")
     create_probare_test(
         ${DEMO_PROJECT_NAME}
         DIR "projects/demo"
         MAIN
     )
+
 
     set(CUSTOM_FAILURE_DEMO_PROJECT_NAME "${PROJECT_NAME}_test_custom_failure")
     create_probare_test(
