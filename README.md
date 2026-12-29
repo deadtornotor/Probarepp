@@ -20,6 +20,7 @@ convenience utilities for building on Linux:
 ./scripts/configure.sh          # configure a Ninja Multi-Config build in build/
 ./scripts/build.sh debug        # build the Debug config
 ./scripts/run.sh                # build (if needed) and run the self-test
+./scripts/test.sh               # full check suite (self-test, demos, package round-trip)
 ```
 
 ### configure.sh
@@ -84,6 +85,15 @@ Installs a configured build to a required prefix:
 | `-p <prefix>` / positional     | install prefix (required) |
 | `debug` / `release` / `reldeb` | `--config`                |
 
+### test.sh
+
+Configures and builds the project, then runs the full check suite: the
+self-test, the demo executables (`probarepp_test_demo`,
+`probarepp_test_custom_failure`) including CLI flag checks, and an
+installed-package round-trip that configures and builds `projects/consumer`
+against a temporary install via `find_package`. Accepts the same `debug` /
+`release` / `reldeb` keyword as `build.sh`.
+
 ### Dev shell
 
 `scripts/env.sh` opens an interactive shell with `scripts/` prepended to `PATH`
@@ -127,16 +137,36 @@ After `FetchContent_MakeAvailable` the following are available to your project:
 > includes automatically, so they are callable from your own `CMakeLists.txt`
 > once Probarepp has been made available.
 
+## Using the installed package
+
+After installing (`./scripts/install.sh -p <prefix> debug`), consumers can use
+`find_package`:
+
+```cmake
+find_package(probarepp REQUIRED)   # a version argument is supported
+
+add_executable(my_tests tests/main.cpp)
+
+add_probare_test(my_tests)         # or create_probare_test(...)
+```
+
+The package config provides the `probarepp::probarepp` and
+`probarepp::probarepp_main` targets plus the `add_probare_test` /
+`create_probare_test` helpers. Linking `probarepp` raises consumers to C++20;
+pinning a lower standard produces a warning.
+
 ## CMake Targets
 
 Probare has the option PROBAREPP_TEST set to ON by default, the following will
 explain what it does.
 
-| Target         | Usage                                                                |
-| -------------- | -------------------------------------------------------------------- |
-| probarepp      | The testing library (static)                                         |
-| probarepp_main | Static library providing the `main()` entrypoint                     |
-| probarepp_test | Test target for probare (self test), built when PROBAREPP_TEST is ON |
+| Target                        | Usage                                                                            |
+| ----------------------------- | -------------------------------------------------------------------------------- |
+| probarepp                     | The testing library (static)                                                     |
+| probarepp_main                | Static library providing the `main()` entrypoint                                 |
+| probarepp_test                | Test target for probare (self test), built when PROBAREPP_TEST is ON             |
+| probarepp_test_demo           | Demo project (`projects/demo`), built when PROBAREPP_TEST is ON                  |
+| probarepp_test_custom_failure | Custom failure demo (`projects/custom_failure`), built when PROBAREPP_TEST is ON |
 
 Other options: PROBAREPP_SANITIZER (OFF), PROBAREPP_UNITY (OFF), PROBAREPP_TIDY
 (ON, clang only), PROBAREPP_PCH (ON).
@@ -186,30 +216,32 @@ add_probare_test(my_tests)          # or add_probare_test(my_tests MAIN)
 
 This is a list of defines used by this testing library
 
-| Defines                | Parameters                                | Explanation                                                   |
-| ---------------------- | ----------------------------------------- | ------------------------------------------------------------- |
-| TEST                   | name                                      | Create a Test                                                 |
-| TEST_SERIAL            | name                                      | Create a Test that is forced to run serially and not parallel |
-| PARAM_TEST             | name, parameter declaration               | Declare a parameterized test body (see Parameterized tests)   |
-| PARAM_PROVIDER         | name, tuple element types                 | Define a provider returning `std::vector<std::tuple<...>>`    |
-| PARAM_BIND             | test, provider                            | Register one instance per provider value, run in parallel     |
-| PARAM_BIND_SERIAL      | test, provider                            | Same as PARAM_BIND, but forced to run serially                |
-| ASSERT_TRUE            | condition                                 | Assert something is true                                      |
-| ASSERT_FALSE           | condition                                 | Assert something is false                                     |
-| ASSERT_EQ              | expected, actual                          | Assert something is equal                                     |
-| ASSERT_NEQ             | expected, actual                          | Assert something is not equal                                 |
-| ASSERT_GT              | a, b                                      | Assert something is greater than a value                      |
-| ASSERT_LT              | a, b                                      | Assert something is smaller than a value                      |
-| ASSERT_GT_EQ           | a, b                                      | Assert something is greater or equal to a value               |
-| ASSERT_LT_EQ           | a, b                                      | Assert something is lower or equal to a value                 |
-| ASSERT_FLOAT_EQ        | expected, actual, epsilon                 | Assert a float value                                          |
-| ASSERT_STR_EQ          | expected, actual                          | Assert strings are equal                                      |
-| ASSERT_MATCH           | string, pattern                           | Assert that the string matches the regex pattern              |
-| ASSERT_THROW           | statement, exception_type                 | Assert something throws                                       |
-| ASSERT_NO_THROW        | statement                                 | Assert something does not throw                               |
-| REQUIRE\_\*            | Same arguments as the matching ASSERT\_\* | Same checks, but abort the test on failure (see below)        |
-| PROBARE_MESSAGE        | message                                   | Safely output message (thread safe)                           |
-| PROBARE_MESSAGE_ERROR  | message                                   | Safely output error message (thread safe)                     |
+| Defines               | Parameters                                | Explanation                                                       |
+| --------------------- | ----------------------------------------- | ----------------------------------------------------------------- |
+| TEST                  | name                                      | Create a Test                                                     |
+| TEST_SERIAL           | name                                      | Create a Test that is forced to run serially and not parallel     |
+| PARAM_TEST            | name, parameter declaration               | Declare a parameterized test body (see Parameterized tests)       |
+| PARAM_PROVIDER        | name, tuple element types                 | Define a provider returning `std::vector<std::tuple<...>>`        |
+| PARAM_BIND            | test, provider                            | Register one instance per provider value, run in parallel         |
+| PARAM_BIND_SERIAL     | test, provider                            | Same as PARAM_BIND, but forced to run serially                    |
+| ASSERT_TRUE           | condition                                 | Assert something is true                                          |
+| ASSERT_FALSE          | condition                                 | Assert something is false                                         |
+| ASSERT_EQ             | expected, actual                          | Assert something is equal                                         |
+| ASSERT_NEQ            | expected, actual                          | Assert something is not equal                                     |
+| ASSERT_GT             | a, b                                      | Assert something is greater than a value                          |
+| ASSERT_LT             | a, b                                      | Assert something is smaller than a value                          |
+| ASSERT_GT_EQ          | a, b                                      | Assert something is greater or equal to a value                   |
+| ASSERT_LT_EQ          | a, b                                      | Assert something is lower or equal to a value                     |
+| ASSERT_FLOAT_EQ       | expected, actual, epsilon                 | Assert a float value                                              |
+| ASSERT_STR_EQ         | expected, actual                          | Assert strings are equal                                          |
+| ASSERT_MATCH          | string, pattern                           | Assert that the string matches the regex pattern                  |
+| ASSERT_THROW          | statement, exception_type                 | Assert something throws                                           |
+| ASSERT_NO_THROW       | statement                                 | Assert something does not throw                                   |
+| REQUIRE\_\*           | Same arguments as the matching ASSERT\_\* | Same checks, but abort the test on failure (see below)            |
+| PROBARE_MESSAGE       | message                                   | Safely output message (thread safe)                               |
+| PROBARE_MESSAGE_ERROR | message                                   | Safely output error message (thread safe)                         |
+| PROBARE_WARNING       | message                                   | Increment the per-thread warning counter and print the message    |
+| PROBARE_ERROR         | message                                   | Print the message and end the current test (throws `TestFailure`) |
 
 The defines are thin helpers: each one forwards to a `probare::check_*` function
 template parameterized by a severity type — `probare::Warn` for `ASSERT_*` and
@@ -304,30 +336,39 @@ selects a whole group (e.g. `--filter sum_is_commutative`).
 
 The provider's element type must match the test's parameter list. a mismatch is
 a compile error when the test is bound. A test can be bound to several
-providers, and `PARAM_BIND_SERIAL` registers its instances to run serially,
-like `TEST_SERIAL`.
+providers, and `PARAM_BIND_SERIAL` registers its instances to run serially, like
+`TEST_SERIAL`.
 
 ## Globals
 
 Everything is found in the `probare` namespace
 
-| Name                      | Type                                                 | functionality                                                                                                                                                                                                |
-| ------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| test_count()              | `size_t`                                             | Number of registered tests                                                                                                                                                                                   |
-| test(size_t)              | `std::pair<TestEntryKey, TestEntry>`                 | Test at index: `.first` = key (`.file`/`.name`), `.second` = entry (`.func`/`.serial`)                                                                                                                       |
-| test(TestEntryKey)        | `TestEntry`                                          | Test for a (file, name) key                                                                                                                                                                                  |
-| test_exists(TestEntryKey) | `bool`                                               | Whether a (file, name) key is registered                                                                                                                                                                     |
-| test_select(...)          | `std::vector<TestEntryKey>`                          | Select tests by filter / skip / shard pattern (see below)                                                                                                                                                    |
-| run_tests()               | `bool run_tests(TestStats &, const TestOptions &)`   | Run tests; returns true when no errors                                                                                                                                                                       |
-| run_tests()               | `bool run_tests(TestStats &, unsigned int parallel)` | Convenience overload; `0` forces serial execution                                                                                                                                                            |
-| send_message()            | function                                             | Thread safe message output (stdout), supports std::format                                                                                                                                                    |
-| send_error()              | function                                             | Thread safe error output (stderr), supports std::format                                                                                                                                                      |
-| message_mutex()           | `std::mutex &`                                       | The message mutex used by the library for thread safe output, you can lock this if you have messages not comming through the message functions                                                               |
-| test_warnings()           | `uint64_t &`                                         | Per-thread warning count of the running test; `ASSERT_*` failures increment it (see ASSERT vs REQUIRE)                                                                                                       |
-| Failure                   | concept                                              | Constraint on the failure types used by the check templates: a static `fail()` plus a formattable `fail(fmt, args...)`. `Warn` and `Error` satisfy it                                                        |
-| Warn / Error              | structs with static `fail()` / `fail(fmt, args...)`  | Severity types used by the check templates: `Warn::fail()` counts a warning and continues, `Error::fail()` throws `TestFailure` to end the test. The message is optional: `fail()` can be called without one |
+| Name                      | Type                                                               | functionality                                                                                                                                                                                                |
+| ------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| test_count()              | `size_t`                                                           | Number of registered tests                                                                                                                                                                                   |
+| test(size_t)              | `std::pair<TestEntryKey, TestEntry>`                               | Test at index: `.first` = key (`.file`/`.name`), `.second` = entry (`.func`/`.serial`)                                                                                                                       |
+| test(TestEntryKey)        | `TestEntry`                                                        | Test for a (file, name) key                                                                                                                                                                                  |
+| test_exists(TestEntryKey) | `bool`                                                             | Whether a (file, name) key is registered                                                                                                                                                                     |
+| test_select(...)          | `std::vector<TestEntryKey>`                                        | Select tests by filter / skip / shard pattern (see below)                                                                                                                                                    |
+| tests(...)                | `std::vector<TestEntry>`                                           | Resolve a list of `TestEntryKey`s into their entries                                                                                                                                                         |
+| run_tests()               | `bool run_tests(TestSummary &, const TestOptions &)`               | Run tests; returns true when every selected test completed without errors (false on error or interrupt)                                                                                                      |
+| run_tests()               | `bool run_tests(TestSummary &, unsigned int parallel)`             | Convenience overload; `0` forces serial execution                                                                                                                                                            |
+| current_test()            | `const std::string &`                                              | Name of the test currently running (set by the runner before each test)                                                                                                                                      |
+| send_message()            | function                                                           | Thread safe message output (stdout), supports std::format                                                                                                                                                    |
+| send_error()              | function                                                           | Thread safe error output (stderr), supports std::format                                                                                                                                                      |
+| message_mutex()           | `std::mutex &`                                                     | The message mutex used by the library for thread safe output, you can lock this if you have messages not comming through the message functions                                                               |
+| test_warnings()           | `uint64_t &`                                                       | Per-thread warning count of the running test; `ASSERT_*` failures increment it (see ASSERT vs REQUIRE)                                                                                                       |
+| Version                   | struct with static `major()` / `minor()` / `patch()` / `version()` | Library version; also available as the `PROBARE_VERSION`, `PROBARE_VERSION_MAJOR`, `PROBARE_VERSION_MINOR` and `PROBARE_VERSION_PATCH` macros                                                                |
+| report_json()             | `std::string report_json(const TestSummary &)`                     | Serialize a summary as JSON (see Reports)                                                                                                                                                                    |
+| report_markdown()         | `std::string report_markdown(const TestSummary &)`                 | Serialize a summary as Markdown                                                                                                                                                                              |
+| format_duration()         | `std::string format_duration(std::chrono::nanoseconds)`            | Human readable duration string                                                                                                                                                                               |
+| Failure                   | concept                                                            | Constraint on the failure types used by the check templates: a static `fail()` plus a formattable `fail(fmt, args...)`. `Warn` and `Error` satisfy it                                                        |
+| Warn / Error              | structs with static `fail()` / `fail(fmt, args...)`                | Severity types used by the check templates: `Warn::fail()` counts a warning and continues, `Error::fail()` throws `TestFailure` to end the test. The message is optional: `fail()` can be called without one |
 
-`TestStats` holds three atomic counters: `success`, `warnings` and `error`.
+`TestSummary` holds one `TestResult` per selected test (`file`, `name`,
+`duration`, `warnings` and a `TestStatus`: `NOT_RUN`, `PASSED`, `WARNED` or
+`FAILED`; tests that never ran because of an interrupt stay `NOT_RUN`), the
+total `duration`, and the atomic counters `success`, `warnings` and `error`.
 
 ## Entrypoint
 
@@ -336,12 +377,15 @@ registered tests and prints a summary (successes, warnings, errors and
 duration). The entrypoint accepts command line flags:
 
 ```bash
-probarepp_test [--list] [--serial] [--cores <n>] \
+probarepp_test [--list] [--help] [--serial] [--cores <n>] \
                [--filter <pattern>]... [--skip <pattern>]... \
-               [--shard <index>] [--shards <count>]
+               [--shard <index>] [--shards <count>] \
+               [--report <markdown|json>] [--output <file>]
 ```
 
-- `--list` – print every registered test name and exit
+- `--list` – print every registered test, prefixed with `(P)` (parallel) or
+  `(S)` (serial), and exit
+- `--help` – print the usage summary and exit
 - `--serial` – run every test serially (no threads)
 - `--cores <n>` – cap the parallel run at `n` workers (default:
   `std::thread::hardware_concurrency()`)
@@ -351,36 +395,68 @@ probarepp_test [--list] [--serial] [--cores <n>] \
   (case-insensitive); repeatable
 - `--shard <index>` / `--shards <count>` – run only shard `index` of `count`
   shards of the suite (for parallel CI)
+- `--report <markdown|json>` – write a summary report to a file;
+  `--output <file>` picks the file (default: `report.json` / `report.md` in the
+  current directory)
 
 ### Selecting tests
 
 `--skip` patterns take priority over `--filter` patterns, and both are matched
 as case-insensitive substrings against the test name. Sharding then splits the
-selected tests by `test_index % shard_count == shard_index`.
+selected tests by `test_index % shard_count == shard_index`. Sharding is
+validated at parse time: `--shard` requires `--shards`, the shard count may not
+exceed the number of registered tests, and the shard index may not reach the
+shard count (argument errors exit with `BAD_ARGUMENT`).
+
+### Reports
+
+`--report json` writes the summary as JSON (`probare::report_json`).
+`--report markdown` does it as markdown. Both functions are also callable
+directly on a `TestSummary`.
+
+```json
+{
+    "success": 3,
+    "warnings": 1,
+    "errors": 0,
+    "duration_ns": 1250000,
+    "results": [
+        {
+            "file": "tests/self_test.cpp",
+            "name": "self_test_sample",
+            "duration_ns": 42000,
+            "warnings": 0,
+            "status": "P"
+        }
+    ]
+}
+```
+
+`status` is `P` (passed), `W` (warned), `F` (failed) or `N` (not run).
 
 ### Parallel
 
-`probare::run_tests(stats, parallel)` takes a `parallel` flag. When `true`,
-tests flagged with `TEST_SERIAL` run first serially, then the remaining
-tests run in parallel across up to `--cores` workers (defaulting to
-`std::thread::hardware_concurrency()`). When `false`, every test runs serially.
+`probare::run_tests(summary, parallel)` takes a worker count. `0` runs every
+test serially. Otherwise tests flagged with `TEST_SERIAL` run first serially,
+then the remaining tests run in parallel across up to `parallel` workers (the
+`--cores` default is `std::thread::hardware_concurrency()`).
 
 ```cpp
-probare::TestStats stats{};
+probare::TestSummary summary{};
 probare::TestOptions options{};
 options.filters  = {"slow"};
 options.skips    = {"known_bad"};
 options.shard_index = 0;
 options.shard_count   = 4;      // run 1 of 4 shards
 options.parallel_cores = 2;     // 0 forces serial
-auto ok = probare::run_tests(stats, options);
+auto ok = probare::run_tests(summary, options);
 ```
 
 ### Exit codes
 
 The entrypoint returns a `probare::ExitCode`: `OK` (all passed), `WARNINGS`
-(warnings but no errors), `ERRORS`, or a flag/argument error (`UNKNOWN_FLAG`,
-`BAD_ARGUMENT`).
+(warnings but no errors), `ERRORS`, `INTERRUPTED` (stopped before every selected
+test ran), or a flag/argument error (`UNKNOWN_FLAG`, `BAD_ARGUMENT`).
 
 ## Examples
 
