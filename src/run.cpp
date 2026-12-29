@@ -218,26 +218,50 @@ namespace
         warnings = 0;
 
         PROBARE_MESSAGE("[RUNNING      ] {}", name_);
+
+        auto start_time = std::chrono::high_resolution_clock::now();
+
         try {
             func_();
         } catch (::probare::TestFailure) {
+            auto end_time = std::chrono::high_resolution_clock::now();
+            result.duration =
+                std::chrono::duration_cast<std::chrono::nanoseconds>(
+                    end_time - start_time);
+
             result.warnings = warnings;
             result.status = TestStatus::FAILED;
+
             PROBARE_MESSAGE("[        ERROR] {} exited with error", name_);
             return result;
         } catch (const std::exception &ex) {
+            auto end_time = std::chrono::high_resolution_clock::now();
+            result.duration =
+                std::chrono::duration_cast<std::chrono::nanoseconds>(
+                    end_time - start_time);
+
+            result.warnings = warnings;
+            result.status = TestStatus::FAILED;
+
             PROBARE_MESSAGE("[  EXCEPTION  ] {} exited with exception: {}",
                             name_, ex.what());
-            result.warnings = warnings;
-            result.status = TestStatus::FAILED;
             return result;
         } catch (...) {
-            PROBARE_MESSAGE("[  EXCEPTION  ] {} exited with unknown exception.",
-                            name_);
+            auto end_time = std::chrono::high_resolution_clock::now();
+            result.duration =
+                std::chrono::duration_cast<std::chrono::nanoseconds>(
+                    end_time - start_time);
+
             result.warnings = warnings;
             result.status = TestStatus::FAILED;
+
+            PROBARE_MESSAGE("[  EXCEPTION  ] {} exited with unknown exception.",
+                            name_);
             return result;
         }
+        auto end_time = std::chrono::high_resolution_clock::now();
+        result.duration = std::chrono::duration_cast<std::chrono::nanoseconds>(
+            end_time - start_time);
 
         if (warnings) {
             result.warnings = warnings;
