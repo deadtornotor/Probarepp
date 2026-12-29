@@ -2,10 +2,22 @@
 
 #include "probare_core/run.hpp"
 
+#include <cstdint>
+#include <filesystem>
+
 namespace probare
 {
-    bool parse_args(int argc_, char **argv_, probare::TestOptions &options_,
-                    bool &list_, bool &help_);
+    enum class ReportType : uint8_t { NONE = 0, MARKDOWN, JSON };
+
+    struct Arguments {
+        probare::TestOptions options{};
+        std::filesystem::path report_file{};
+        ReportType report{ReportType::NONE};
+        bool list{false};
+        bool help{false};
+    };
+
+    ExitCode parse_args(int argc_, char **argv_, Arguments &args_);
 
     void list_tests();
 

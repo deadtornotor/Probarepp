@@ -3,6 +3,7 @@
 
 #include "run.hpp"
 
+#include <filesystem>
 #include <iostream>
 #include <string>
 
@@ -14,64 +15,123 @@ namespace
 namespace probare
 {
 
-    bool parse_args(int argc_, char **argv_, probare::TestOptions &options_,
-                    bool &list_, bool &help_)
+    ExitCode parse_args(int argc_, char **argv_, Arguments &args_)
     {
         for (int i = 1; i < argc_; ++i) {
             const std::string_view arg{argv_[i]};
 
             if (arg == "--list") {
-                list_ = true;
+                args_.list = true;
             } else if (arg == "--help") {
-                help_ = true;
+                args_.help = true;
             } else if (arg == "--serial") {
-                options_.parallel_cores = 0;
+                args_.options.parallel_cores = 0;
+            } else if (arg == "--report") {
+                if (++i >= argc_) {
+                    std::cerr << "error: " << arg << " requires a value\n";
+                    return ExitCode::BAD_ARGUMENT;
+                }
+                const std::string_view option{argv_[i]};
+                if (option == "markdown") {
+                    args_.report = ReportType::MARKDOWN;
+                } else if (option == "json") {
+                    args_.report = ReportType::JSON;
+                } else {
+                    std::cerr << "error: " << arg << " does not know " << option
+                              << " (markdown|json)\n";
+                    return ExitCode::BAD_ARGUMENT;
+                }
+            } else if (arg == "--output") {
+                if (++i >= argc_) {
+                    std::cerr << "error: " << arg << " requires a value\n";
+                    return ExitCode::BAD_ARGUMENT;
+                }
+                const std::string_view output_file{argv_[i]};
+                args_.report_file = std::filesystem::path{
+                    std::filesystem::path() / output_file};
             } else if (arg == "--filter" || arg == "--skip") {
                 if (++i >= argc_) {
                     std::cerr << "error: " << arg << " requires a value\n";
-                    return false;
+                    return ExitCode::BAD_ARGUMENT;
                 }
                 if (arg == "--filter") {
-                    options_.filters.emplace_back(argv_[i]);
+                    args_.options.filters.emplace_back(argv_[i]);
                 } else {
-                    options_.skips.emplace_back(argv_[i]);
+                    args_.options.skips.emplace_back(argv_[i]);
                 }
             } else if (arg == "--shard") {
                 if (++i >= argc_) {
                     std::cerr << "error: " << arg << " requires a value\n";
-                    return false;
+                    return ExitCode::BAD_ARGUMENT;
                 }
-                if (!parse_uint(argv_[i], options_.shard_index)) {
+                if (!parse_uint(argv_[i], args_.options.shard_index)) {
                     std::cerr << "error: invalid --shard value: " << argv_[i]
                               << '\n';
-                    return false;
+                    return ExitCode::BAD_ARGUMENT;
                 }
             } else if (arg == "--shards") {
                 if (++i >= argc_) {
                     std::cerr << "error: " << arg << " requires a value\n";
-                    return false;
+                    return ExitCode::BAD_ARGUMENT;
                 }
-                if (!parse_uint(argv_[i], options_.shard_count)) {
+                if (!parse_uint(argv_[i], args_.options.shard_count)) {
                     std::cerr << "error: invalid --shards value: " << argv_[i]
                               << '\n';
-                    return false;
+                    return ExitCode::BAD_ARGUMENT;
                 }
             } else if (arg == "--cores") {
                 if (++i >= argc_) {
                     std::cerr << "error: " << arg << " requires a value\n";
-                    return false;
+                    return ExitCode::BAD_ARGUMENT;
                 }
-                if (!parse_uint(argv_[i], options_.parallel_cores)) {
+                if (!parse_uint(argv_[i], args_.options.parallel_cores)) {
                     std::cerr << "error: invalid --cores value: " << argv_[i]
                               << '\n';
-                    return false;
+                    return ExitCode::BAD_ARGUMENT;
                 }
             } else {
                 std::cerr << "error: unknown argument: " << arg << '\n';
-                return false;
+                return ExitCode::UNKNOWN_FLAG;
             }
         }
-        return true;
+
+        if (args_.options.shard_count &&
+            (args_.options.shard_count > probare::test_count())) {
+            std::cerr << "error: shard count (" << args_.options.shard_count
+                      << ") exceeds test count (" << probare::test_count()
+                      << ")\n";
+
+            return ExitCode::BAD_ARGUMENT;
+        } else if (args_.options.shard_count &&
+                   (args_.options.shard_index >= args_.options.shard_count)) {
+            std::cerr << "error: shard index (" << args_.options.shard_index
+                      << ") exceeds shard count (" << args_.options.shard_count
+                      << ")\n";
+
+            return ExitCode::BAD_ARGUMENT;
+        } else if (!args_.options.shard_count && args_.options.shard_index) {
+            std::cerr << "error: shard index specified without shard count "
+                         "(--shards)\n";
+
+            return ExitCode::BAD_ARGUMENT;
+        }
+
+        if (args_.report != ReportType::NONE && args_.report_file.empty()) {
+            switch (args_.report) {
+            case ReportType::JSON:
+                args_.report_file =
+                    std::filesystem::current_path() / "report.json";
+                break;
+            case ReportType::MARKDOWN:
+                args_.report_file =
+                    std::filesystem::current_path() / "report.md";
+                break;
+            default:
+                break;
+            }
+        }
+
+        return ExitCode::OK;
     }
 
     void list_tests()
@@ -99,6 +159,10 @@ namespace probare
                   << "  --shard <index>     Shard index to run\n"
                   << "  --shards <count>    Total number of shards\n"
                   << "  --cores <count>     Number of cores to use\n"
+                  << "  --report <type>     Type of report to output "
+                     "(markdown|json)\n"
+                  << "  --output <file>     Report output file (default: "
+                     "report.json/md)\n"
                   << "  --help              Print this help and exit\n";
     }
 } // namespace probare

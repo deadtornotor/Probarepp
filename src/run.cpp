@@ -17,11 +17,9 @@
 #include <exception>
 #include <mutex>
 #include <queue>
-#include <ratio>
 #include <stop_token>
 #include <string>
 #include <thread>
-#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -29,7 +27,6 @@ using probare::TestEntry;
 using probare::TestEntryKey;
 using probare::TestFunction;
 using probare::TestResult;
-using probare::TestStats;
 using probare::TestStatus;
 using probare::TestSummary;
 
@@ -76,7 +73,7 @@ namespace probare
             return false;
         }
 
-        return summary_.stats.error == 0;
+        return summary_.error == 0;
     }
 
 } // namespace probare
@@ -86,7 +83,7 @@ namespace
     TestResult run(const std::string &file_, const std::string &name_,
                    TestFunction func_, std::atomic<std::size_t> &executed_);
 
-    void update_stats(TestStats &stats_, const TestResult &result_)
+    void update_stats(TestSummary &stats_, const TestResult &result_)
     {
         switch (result_.status) {
         case TestStatus::PASSED:
@@ -137,7 +134,7 @@ namespace
             const TestResult result = run(entry.first.file, entry.first.name,
                                           entry.second.func, executed_);
 
-            update_stats(summary_.stats, result);
+            update_stats(summary_, result);
             summary_.results[summary_index++] = result;
         }
 
@@ -165,7 +162,7 @@ namespace
                     run(entry.first.file, entry.first.name, entry.second.func,
                         executed_);
 
-                update_stats(summary_.stats, result);
+                update_stats(summary_, result);
                 summary_.results[summary_index++] = result;
             }
         };
@@ -205,7 +202,7 @@ namespace
             const TestResult result =
                 run(key.file, key.name, entry.func, executed_);
 
-            update_stats(summary_.stats, result);
+            update_stats(summary_, result);
             summary_.results[i++] = result;
         }
     }

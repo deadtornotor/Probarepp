@@ -1,66 +1,61 @@
-#include "_interrupt.hpp"
-#include "probare_core/registry.hpp"
 #include "probare_core/report.hpp"
-#include "probare_core/run.hpp"
 
 #include "_args.hpp"
+#include "_interrupt.hpp"
 
 #include <chrono>
+#include <fstream>
 #include <iostream>
 
 int main(int argc_, char **argv_)
 {
-    probare::TestOptions options{};
-    bool list{false};
-    bool help{false};
-    if (!parse_args(argc_, argv_, options, list, help)) {
-        return static_cast<int>(probare::ExitCode::UNKNOWN_FLAG);
+    probare::Arguments arguments{};
+    probare::ExitCode parse_ok = parse_args(argc_, argv_, arguments);
+    if (parse_ok != probare::ExitCode::OK) {
+        return static_cast<int>(parse_ok);
     }
 
-    if (help) {
+    if (arguments.help) {
         ::probare::print_usage();
 
         return static_cast<int>(probare::ExitCode::OK);
-    }
-
-    if (list) {
+    } else if (arguments.list) {
         ::probare::list_tests();
 
         return static_cast<int>(probare::ExitCode::OK);
     }
 
-    if (options.shard_count && (options.shard_count > probare::test_count())) {
-        std::cerr << "error: shard count (" << options.shard_count
-                  << ") exceeds test count (" << probare::test_count() << ")\n";
+    probare::TestSummary summary{};
+    bool ok = probare::run_tests(summary, arguments.options);
 
-        return static_cast<int>(probare::ExitCode::BAD_ARGUMENT);
-    } else if (options.shard_count &&
-               (options.shard_index >= options.shard_count)) {
-        std::cerr << "error: shard index (" << options.shard_index
-                  << ") exceeds shard count (" << options.shard_count << ")\n";
+    if (arguments.report != probare::ReportType::NONE) {
+        std::string output;
+        switch (arguments.report) {
+        case probare::ReportType::JSON:
+            output = probare::report_json(summary);
+            break;
+        case probare::ReportType::MARKDOWN:
+            output = probare::report_markdown(summary);
+            break;
+        case probare::ReportType::NONE:
+            break;
+        }
 
-        return static_cast<int>(probare::ExitCode::BAD_ARGUMENT);
-    } else if (!options.shard_count && options.shard_index) {
-        std::cerr
-            << "error: shard index specified without shard count (--shards)\n";
-
-        return static_cast<int>(probare::ExitCode::BAD_ARGUMENT);
+        std::ofstream ofs{arguments.report_file};
+        ofs << output;
     }
 
-    probare::TestSummary summary{};
-    bool ok = probare::run_tests(summary, options);
-
     std::cout << "\n=== Summary ===\n";
-    std::cout << "[SUCCESS]  ---- " << summary.stats.success << '\n';
-    std::cout << "[WARNINGS] ---- " << summary.stats.warnings << '\n';
-    std::cout << "[ERRORS]   ---- " << summary.stats.error << '\n';
+    std::cout << "[SUCCESS]  ---- " << summary.success << '\n';
+    std::cout << "[WARNINGS] ---- " << summary.warnings << '\n';
+    std::cout << "[ERRORS]   ---- " << summary.error << '\n';
     std::cout << "[DURATION] ---- "
               << probare::format_duration(summary.duration) << "\n";
 
-    if (summary.stats.error) {
+    if (summary.error) {
         std::cerr << "Tests completed with errors\n";
         return static_cast<int>(probare::ExitCode::ERRORS);
-    } else if (summary.stats.warnings) {
+    } else if (summary.warnings) {
         std::cerr << "Tests completed with warnings\n";
         return static_cast<int>(probare::ExitCode::WARNINGS);
     } else if (!ok || ::probare::stop_requested()) {
