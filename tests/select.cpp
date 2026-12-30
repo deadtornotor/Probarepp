@@ -3,25 +3,27 @@
 #include <algorithm>
 #include <format>
 #include <initializer_list>
+#include <source_location>
 #include <string>
 #include <string_view>
 #include <vector>
 
 namespace
 {
-    constexpr const char probe_file[] = "select_probe.cpp";
+    static const std::source_location source_location{
+        std::source_location::current()};
     constexpr std::size_t probe_count{4};
 
     void select_probe_noop() {}
 
-    probare::TestRegister select_probe_a{probe_file, "select_probe_a",
-                                         &select_probe_noop, false};
-    probare::TestRegister select_probe_b{probe_file, "select_probe_b",
-                                         &select_probe_noop, false};
-    probare::TestRegister select_probe_c{probe_file, "select_probe_c",
-                                         &select_probe_noop, false};
-    probare::TestRegister select_probe_d{probe_file, "select_probe_d",
-                                         &select_probe_noop, false};
+    probare::TestRegister select_probe_a{"select_probe_a", &select_probe_noop,
+                                         false, source_location};
+    probare::TestRegister select_probe_b{"select_probe_b", &select_probe_noop,
+                                         false, source_location};
+    probare::TestRegister select_probe_c{"select_probe_c", &select_probe_noop,
+                                         false, source_location};
+    probare::TestRegister select_probe_d{"select_probe_d", &select_probe_noop,
+                                         false, source_location};
 
     std::vector<probare::TestEntryKey>
     probe_keys(const std::initializer_list<std::string> &names_)
@@ -29,7 +31,7 @@ namespace
         std::vector<probare::TestEntryKey> keys;
         keys.reserve(names_.size());
         for (const auto &name : names_) {
-            keys.emplace_back(probe_file, name);
+            keys.emplace_back(source_location.file_name(), name);
         }
         return keys;
     }
@@ -89,7 +91,7 @@ TEST(select_without_filters_selects_all_tests)
     ASSERT_EQ(probare::test_count(), result.size());
     for (const auto *name : {"select_probe_a", "select_probe_b",
                              "select_probe_c", "select_probe_d"}) {
-        REQUIRE_TRUE(contains_key(result, {probe_file, name}));
+        REQUIRE_TRUE(contains_key(result, {source_location.file_name(), name}));
     }
 }
 

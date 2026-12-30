@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <source_location>
 #include <string>
 #include <utility>
 #include <vector>
@@ -50,10 +51,10 @@ namespace probare
                 uint32_t shard_count_);
 
     struct TestRegister {
-        TestRegister(const char *filename_, const char *name_,
-                     TestFunction function_, bool serial_)
+        TestRegister(const char *name_, TestFunction function_, bool serial_,
+                     std::source_location sl_ = std::source_location::current())
         {
-            add_test(filename_, name_, function_, serial_);
+            add_test(sl_.file_name(), name_, function_, serial_);
         }
 
       private:

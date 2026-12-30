@@ -3,6 +3,7 @@
 #include "registry.hpp"
 
 #include <format>
+#include <source_location>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -11,9 +12,10 @@
 namespace probare
 {
     template <typename... TArgs, typename TRange>
-    bool bind_parameterized(const char *file_, const char *test_name_,
-                            const char *provider_name_, void (*func_)(TArgs...),
-                            const TRange &values_, bool serial_)
+    bool bind_parameterized(
+        const char *test_name_, const char *provider_name_,
+        void (*func_)(TArgs...), const TRange &values_, bool serial_,
+        std::source_location sl_ = std::source_location::current())
     {
         using TValue = TRange::value_type;
         static_assert(
@@ -24,8 +26,8 @@ namespace probare
             const std::string instance{
                 std::format("{}/{}[{}]", test_name_, provider_name_, index)};
             TestRegister(
-                file_, instance.c_str(),
-                [func_, value]() { std::apply(func_, value); }, serial_);
+                instance.c_str(),
+                [func_, value]() { std::apply(func_, value); }, serial_, sl_);
             ++index;
         }
         return true;
@@ -38,14 +40,14 @@ namespace probare
 
 #define TEST(name)                                                             \
     void name();                                                               \
-    static const ::probare::TestRegister probare_register_##name{              \
-        __FILE__, #name, &name, false};                                        \
+    static const ::probare::TestRegister probare_register_##name{#name, &name, \
+                                                                 false};       \
     void name()
 
 #define TEST_SERIAL(name)                                                      \
     void name();                                                               \
-    static ::probare::TestRegister probare_register_##name{__FILE__, #name,    \
-                                                           &name, true};       \
+    static const ::probare::TestRegister probare_register_##name{#name, &name, \
+                                                                 true};        \
     void name()
 
 #define PARAM_TEST(name, ...) void name(__VA_ARGS__)
@@ -55,13 +57,13 @@ namespace probare
 #define PARAM_BIND(test, provider)                                             \
     static const bool probare_bind_##test__##provider                          \
     {                                                                          \
-        ::probare::bind_parameterized(__FILE__, #test, #provider, &test,       \
-                                      provider(), false)                       \
+        ::probare::bind_parameterized(#test, #provider, &test, provider(),     \
+                                      false)                                   \
     }
 
 #define PARAM_BIND_SERIAL(test, provider)                                      \
     static const bool probare_bind_##test__##provider                          \
     {                                                                          \
-        ::probare::bind_parameterized(__FILE__, #test, #provider, &test,       \
-                                      provider(), true)                        \
+        ::probare::bind_parameterized(#test, #provider, &test, provider(),     \
+                                      true)                                    \
     }

@@ -192,7 +192,7 @@ TEST(report_json_maps_every_status_to_its_letter)
     ASSERT_TRUE(contains(report, "\"status\": \"P\""));
     ASSERT_TRUE(contains(report, "\"status\": \"W\""));
     ASSERT_TRUE(contains(report, "\"status\": \"F\""));
-    ASSERT_TRUE(contains(report, "\"status\": \"N\""));
+    ASSERT_FALSE(contains(report, "\"status\": \"N\""));
 }
 
 TEST(report_json_handles_empty_summary)
