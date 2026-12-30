@@ -86,6 +86,10 @@ namespace probare
                               << '\n';
                     return ExitCode::BAD_ARGUMENT;
                 }
+                if (args_.options.shard_count == 0) {
+                    std::cerr << "error: shards count must exceed 0\n";
+                    return ExitCode::BAD_ARGUMENT;
+                }
             } else if (arg == "--cores") {
                 if (++i >= argc_) {
                     std::cerr << "error: " << arg << " requires a value\n";
