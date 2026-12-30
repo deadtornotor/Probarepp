@@ -4,6 +4,7 @@ doc/
 
 # Directories
 build/
+build_*/
 binary/
 install/
 .cache/

@@ -35,13 +35,13 @@ Creates the CMake project (default generator: `Ninja Multi-Config`, build dir
 | `-G <generator>` | set the CMake generator                 |
 | `clang`          | force `CC=clang` / `CXX=clang++`        |
 | `gcc`            | force `CC=gcc` / `CXX=g++`              |
-| `c`              | force `CC=cc` / `CXX=c++`               |
+| `cc`             | force `CC=cc` / `CXX=c++`               |
 | `asan`           | `-DPROBAREPP_SANITIZER=address`         |
 | `tsan`           | `-DPROBAREPP_SANITIZER=thread`          |
 | `ubsan`          | `-DPROBAREPP_SANITIZER=undefined`       |
 | *(other)*        | passed straight through to cmake        |
 
-`CC`/`CXX` default to `clang`/`clang++`; pass `gcc` or `c` to keep the
+`CC`/`CXX` default to `clang`/`clang++`; pass `gcc` or `cc` to keep the
 environment's compilers.
 
 ### build.sh

@@ -91,6 +91,7 @@ namespace
             return;
         case TestStatus::FAILED:
             stats_.error++;
+            [[fallthrough]];
         case TestStatus::WARNED:
             stats_.warnings += result_.warnings;
             return;

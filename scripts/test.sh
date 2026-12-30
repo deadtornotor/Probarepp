@@ -34,8 +34,17 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-"$SCRIPT_DIR/configure.sh"
+echo "=== clang ==="
+"$SCRIPT_DIR/configure.sh" clang
 "$SCRIPT_DIR/build.sh" "$KEYWORD"
+
+echo "=== gcc ==="
+"$SCRIPT_DIR/configure.sh" gcc -B build_gcc
+"$SCRIPT_DIR/build.sh" -B build_gcc "$KEYWORD"
+
+echo "=== cc ==="
+"$SCRIPT_DIR/configure.sh" cc -B build_cc
+"$SCRIPT_DIR/build.sh" -B build_cc "$KEYWORD"
 
 BIN_DIR="$PROJECT_ROOT/build/$CONFIG/bin"
 SELFTEST="$BIN_DIR/probarepp_test"

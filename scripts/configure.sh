@@ -46,16 +46,19 @@ while [[ $# -gt 0 ]]; do
 
         # Compilers
         clang)
+            CLEAN=true
             export CC="clang"
             export CXX="clang++"
             shift
             ;;
         gcc)
+            CLEAN=true
             export CC="gcc"
             export CXX="g++"
             shift
             ;;
-        c)
+        cc)
+            CLEAN=true
             export CC="cc"
             export CXX="c++"
             shift
