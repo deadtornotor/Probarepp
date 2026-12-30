@@ -96,10 +96,25 @@ namespace
         out.reserve(value_.size() + 2);
         out += '"';
         for (const char character : value_) {
-            if (character == '"' || character == '\\') {
-                out += '\\';
+            switch (character) {
+            case '"':
+                out += "\\\"";
+                break;
+            case '\\':
+                out += "\\";
+                break;
+            case '\n':
+                out += "\\n";
+                break;
+            case '\r':
+                out += "\\r";
+                break;
+            case '\t':
+                out += "\\t";
+                break;
+            default:
+                out += character;
             }
-            out += character;
         }
         out += '"';
         return out;
