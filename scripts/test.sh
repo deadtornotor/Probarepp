@@ -85,6 +85,9 @@ check "demo --filter demo exits OK" 0 -- "$DEMO" --filter demo
 check "demo --bogus rejected" 1 -- "$DEMO" --bogus
 check "demo --filter (missing value) rejected" 2 -- "$DEMO" --filter
 check "demo --shard 5 --shards 2 rejected" 2 -- "$DEMO" --shard 5 --shards 2
+check "demo --report markdown --output out.md" 0 -- "$DEMO" --report markdown --output build/report/out.md
+check "demo --report md --output out2.md" 0 -- "$DEMO" --report md --output build/report/out2.md
+check "demo --report json --output out.md" 0 -- "$DEMO" --report json --output build/report/out.json
 
 echo "=== probarepp_test_custom_failure (custom Failure types) ==="
 check "custom-failure demo passes" 0 -- "$CUSTOM_FAILURE_DEMO"

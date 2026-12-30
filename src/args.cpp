@@ -32,7 +32,7 @@ namespace probare
                     return ExitCode::BAD_ARGUMENT;
                 }
                 const std::string_view option{argv_[i]};
-                if (option == "markdown") {
+                if (option == "markdown" || option == "md") {
                     args_.report = ReportType::MARKDOWN;
                 } else if (option == "json") {
                     args_.report = ReportType::JSON;
