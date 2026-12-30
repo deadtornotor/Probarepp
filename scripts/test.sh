@@ -76,6 +76,7 @@ check() {
 
 echo "=== probarepp_test ==="
 check "self-test passes" 0 -- "$SELFTEST"
+check "self-test serial passes" 0 -- "$SELFTEST" --serial
 
 echo "=== probarepp_test_demo (probarepp_main entrypoint) ==="
 check "demo passes" 0 -- "$DEMO"
