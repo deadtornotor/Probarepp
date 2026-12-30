@@ -383,19 +383,19 @@ probarepp_test [--list] [--help] [--serial] [--cores <n>] \
                [--report <markdown|md|json>] [--output <file>]
 ```
 
-- `--list` – print every registered test, prefixed with `(P)` (parallel) or
+- `--list` - print every registered test, prefixed with `(P)` (parallel) or
   `(S)` (serial), and exit
-- `--help` – print the usage summary and exit
-- `--serial` – run every test serially (no threads)
-- `--cores <n>` – cap the parallel run at `n` workers (default:
+- `--help` - print the usage summary and exit
+- `--serial` - run every test serially (no threads)
+- `--cores <n>` - cap the parallel run at `n` workers (default:
   `std::thread::hardware_concurrency()`)
-- `--filter <pattern>` – only run tests whose name contains the substring
-  (case-insensitive). repeatable
-- `--skip <pattern>` – skip tests whose name contains the substring
-  (case-insensitive). repeatable
-- `--shard <index>` / `--shards <count>` – run only shard `index` of `count`
+- `--filter <pattern>` - only run tests whose name contains the substring
+  (case-insensitive) - repeatable
+- `--skip <pattern>` - skip tests whose name contains the substring
+  (case-insensitive) - repeatable
+- `--shard <index>` / `--shards <count>` - run only shard `index` of `count`
   shards of the suite (for parallel CI)
-- `--report <markdown|md|json>` – write a summary report to a file (`md` is a
+- `--report <markdown|md|json>` - write a summary report to a file (`md` is a
   shorthand for `markdown`). `--output <file>` picks the file (default:
   `report.json` / `report.md` in the current directory)
 
