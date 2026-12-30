@@ -1,6 +1,11 @@
 #include "report.hpp"
 #include "summary.hpp"
 
+#include <format>
+#include <sstream>
+#include <string>
+#include <vector>
+
 using ::probare::TestResult;
 using ::probare::TestStatus;
 

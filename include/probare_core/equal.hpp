@@ -74,7 +74,7 @@ namespace probare
 
     template <Failure TFail, typename TPattern>
     void check_match(std::string_view label_, std::string_view pattern_,
-                     std::string str_, TPattern p_,
+                     const std::string &str_, const TPattern &p_,
                      std::source_location sl_ = std::source_location::current())
     {
         /*regex has issues in parallel from the std*/
