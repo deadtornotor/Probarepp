@@ -1,4 +1,5 @@
 #include "report.hpp"
+#include "summary.hpp"
 
 using ::probare::TestResult;
 using ::probare::TestStatus;
@@ -48,6 +49,10 @@ namespace
         oss << indent << '[';
         bool first{true};
         for (const auto &result : results_) {
+            if (result.status == TestStatus::NOT_RUN) {
+                continue;
+            }
+
             oss << (first ? "\n" : ",\n");
             oss << report_json(result, indent_ + 1);
             first = false;

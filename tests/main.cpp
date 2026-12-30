@@ -9,7 +9,7 @@
 
 inline constexpr uint64_t expected_errors{16};
 inline constexpr uint64_t expected_warnings{19};
-inline constexpr uint64_t expected_success{24};
+inline constexpr uint64_t expected_success{32};
 
 enum class ExitCode {
     SUCCESS = static_cast<int>(probare::ExitCode::OK),
