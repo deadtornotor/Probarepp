@@ -39,23 +39,6 @@ int main(int argc_, char **argv_)
     probare::TestSummary summary{};
     bool ok = probare::run_tests(summary, arguments.options);
 
-    if (arguments.report != probare::ReportType::NONE) {
-        std::string output;
-        switch (arguments.report) {
-        case probare::ReportType::JSON:
-            output = probare::report_json(summary);
-            break;
-        case probare::ReportType::MARKDOWN:
-            output = probare::report_markdown(summary);
-            break;
-        case probare::ReportType::NONE:
-            break;
-        }
-
-        std::ofstream ofs{arguments.report_file};
-        ofs << output;
-    }
-
     ExitCode exit_code{ExitCode::SUCCESS};
 
     if (summary.success != expected_success) {
@@ -84,6 +67,34 @@ int main(int argc_, char **argv_)
     std::cout << "[ERRORS]   ---- " << summary.error << '\n';
     std::cout << "[DURATION] ---- "
               << probare::format_duration(summary.duration) << "\n";
+
+    if (arguments.report != probare::ReportType::NONE) {
+        std::string output;
+        switch (arguments.report) {
+        case probare::ReportType::JSON:
+            output = probare::report_json(summary);
+            break;
+        case probare::ReportType::MARKDOWN:
+            output = probare::report_markdown(summary);
+            break;
+        case probare::ReportType::NONE:
+            break;
+        }
+
+        const std::filesystem::path &report_file{arguments.report_file};
+
+        if (!std::filesystem::exists(report_file.parent_path())) {
+            std::filesystem::create_directories(report_file.parent_path());
+        }
+
+        std::ofstream ofs{report_file};
+        if (!ofs) {
+            std::cerr << "error: could not write report to "
+                      << arguments.report_file << '\n';
+            return static_cast<int>(probare::ExitCode::WRITE_FAILURE);
+        }
+        ofs << output;
+    }
 
     if (summary.error) {
     } else if (summary.warnings) {

@@ -4,6 +4,7 @@
 #include "_interrupt.hpp"
 
 #include <chrono>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 
@@ -28,6 +29,13 @@ int main(int argc_, char **argv_)
     probare::TestSummary summary{};
     bool ok = probare::run_tests(summary, arguments.options);
 
+    std::cout << "\n=== Summary ===\n";
+    std::cout << "[SUCCESS]  ---- " << summary.success << '\n';
+    std::cout << "[WARNINGS] ---- " << summary.warnings << '\n';
+    std::cout << "[ERRORS]   ---- " << summary.error << '\n';
+    std::cout << "[DURATION] ---- "
+              << probare::format_duration(summary.duration) << "\n";
+
     if (arguments.report != probare::ReportType::NONE) {
         std::string output;
         switch (arguments.report) {
@@ -41,16 +49,20 @@ int main(int argc_, char **argv_)
             break;
         }
 
-        std::ofstream ofs{arguments.report_file};
+        const std::filesystem::path &report_file{arguments.report_file};
+
+        if (!std::filesystem::exists(report_file.parent_path())) {
+            std::filesystem::create_directories(report_file.parent_path());
+        }
+
+        std::ofstream ofs{report_file};
+        if (!ofs) {
+            std::cerr << "error: could not write report to "
+                      << arguments.report_file << '\n';
+            return static_cast<int>(probare::ExitCode::WRITE_FAILURE);
+        }
         ofs << output;
     }
-
-    std::cout << "\n=== Summary ===\n";
-    std::cout << "[SUCCESS]  ---- " << summary.success << '\n';
-    std::cout << "[WARNINGS] ---- " << summary.warnings << '\n';
-    std::cout << "[ERRORS]   ---- " << summary.error << '\n';
-    std::cout << "[DURATION] ---- "
-              << probare::format_duration(summary.duration) << "\n";
 
     if (summary.error) {
         std::cerr << "Tests completed with errors\n";

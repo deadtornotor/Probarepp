@@ -23,6 +23,7 @@ namespace probare
         WARNINGS,
         ERRORS,
         INTERRUPTED,
+        WRITE_FAILURE,
 
         COUNT,
     };
