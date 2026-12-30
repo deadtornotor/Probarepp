@@ -82,7 +82,7 @@ check "demo passes" 0 -- "$DEMO"
 check "demo --list exits OK" 0 -- "$DEMO" --list
 check "demo --filter demo exits OK" 0 -- "$DEMO" --filter demo
 check "demo --bogus rejected" 1 -- "$DEMO" --bogus
-check "demo --filter (missing value) rejected" 1 -- "$DEMO" --filter
+check "demo --filter (missing value) rejected" 2 -- "$DEMO" --filter
 check "demo --shard 5 --shards 2 rejected" 2 -- "$DEMO" --shard 5 --shards 2
 
 echo "=== probarepp_test_custom_failure (custom Failure types) ==="
