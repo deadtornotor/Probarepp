@@ -82,18 +82,26 @@ int main(int argc_, char **argv_)
         }
 
         const std::filesystem::path &report_file{arguments.report_file};
+        const auto parent{report_file.parent_path()};
 
-        if (!std::filesystem::exists(report_file.parent_path())) {
-            std::filesystem::create_directories(report_file.parent_path());
+        if (!parent.empty()) {
+            std::error_code ec;
+            std::filesystem::create_directories(parent, ec);
+
+            if (ec) {
+                std::cerr << "error: could not create directory " << parent
+                          << ": " << ec.message() << '\n';
+                return static_cast<int>(probare::ExitCode::WRITE_FAILURE);
+            }
         }
 
         std::ofstream ofs{report_file};
+        ofs << output;
         if (!ofs) {
             std::cerr << "error: could not write report to "
                       << arguments.report_file << '\n';
             return static_cast<int>(probare::ExitCode::WRITE_FAILURE);
         }
-        ofs << output;
     }
 
     if (summary.error) {
