@@ -40,7 +40,7 @@ namespace probare
                     args_.report = ReportType::JSON;
                 } else {
                     std::cerr << "error: " << arg << " does not know " << option
-                              << " (markdown|json)\n";
+                              << " (markdown|md|json)\n";
                     return ExitCode::BAD_ARGUMENT;
                 }
             } else if (arg == "--output") {
@@ -162,7 +162,7 @@ namespace probare
                   << "  --shards <count>    Total number of shards\n"
                   << "  --cores <count>     Number of cores to use\n"
                   << "  --report <type>     Type of report to output "
-                     "(markdown|json)\n"
+                     "(markdown|md|json)\n"
                   << "  --output <file>     Report output file (default: "
                      "report.json/md)\n"
                   << "  --help              Print this help and exit\n";

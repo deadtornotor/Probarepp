@@ -89,10 +89,10 @@ Installs a configured build to a required prefix:
 
 Configures and builds the project, then runs the full check suite: the
 self-test, the demo executables (`probarepp_test_demo`,
-`probarepp_test_custom_failure`) including CLI flag checks, and an
-installed-package round-trip that configures and builds `projects/consumer`
-against a temporary install via `find_package`. Accepts the same `debug` /
-`release` / `reldeb` keyword as `build.sh`.
+`probarepp_test_custom_failure`) including CLI flag and report-output checks,
+and an installed-package round-trip that configures and builds
+`projects/consumer` against a temporary install via `find_package`. Accepts the
+same `debug` / `release` / `reldeb` keyword as `build.sh`.
 
 ### Dev shell
 
@@ -360,7 +360,7 @@ Everything is found in the `probare` namespace
 | test_warnings()           | `uint64_t &`                                                       | Per-thread warning count of the running test; `ASSERT_*` failures increment it (see ASSERT vs REQUIRE)                                                                                                       |
 | Version                   | struct with static `major()` / `minor()` / `patch()` / `version()` | Library version; also available as the `PROBARE_VERSION`, `PROBARE_VERSION_MAJOR`, `PROBARE_VERSION_MINOR` and `PROBARE_VERSION_PATCH` macros                                                                |
 | report_json()             | `std::string report_json(const TestSummary &)`                     | Serialize a summary as JSON (see Reports)                                                                                                                                                                    |
-| report_markdown()         | `std::string report_markdown(const TestSummary &)`                 | Serialize a summary as Markdown                                                                                                                                                                              |
+| report_markdown()         | `std::string report_markdown(const TestSummary &)`                 | Serialize a summary as Markdown (see Reports)                                                                                                                                                                |
 | format_duration()         | `std::string format_duration(std::chrono::nanoseconds)`            | Human readable duration string                                                                                                                                                                               |
 | Failure                   | concept                                                            | Constraint on the failure types used by the check templates: a static `fail()` plus a formattable `fail(fmt, args...)`. `Warn` and `Error` satisfy it                                                        |
 | Warn / Error              | structs with static `fail()` / `fail(fmt, args...)`                | Severity types used by the check templates: `Warn::fail()` counts a warning and continues, `Error::fail()` throws `TestFailure` to end the test. The message is optional: `fail()` can be called without one |
@@ -380,7 +380,7 @@ duration). The entrypoint accepts command line flags:
 probarepp_test [--list] [--help] [--serial] [--cores <n>] \
                [--filter <pattern>]... [--skip <pattern>]... \
                [--shard <index>] [--shards <count>] \
-               [--report <markdown|json>] [--output <file>]
+               [--report <markdown|md|json>] [--output <file>]
 ```
 
 - `--list` – print every registered test, prefixed with `(P)` (parallel) or
@@ -390,14 +390,14 @@ probarepp_test [--list] [--help] [--serial] [--cores <n>] \
 - `--cores <n>` – cap the parallel run at `n` workers (default:
   `std::thread::hardware_concurrency()`)
 - `--filter <pattern>` – only run tests whose name contains the substring
-  (case-insensitive); repeatable
+  (case-insensitive). repeatable
 - `--skip <pattern>` – skip tests whose name contains the substring
-  (case-insensitive); repeatable
+  (case-insensitive). repeatable
 - `--shard <index>` / `--shards <count>` – run only shard `index` of `count`
   shards of the suite (for parallel CI)
-- `--report <markdown|json>` – write a summary report to a file;
-  `--output <file>` picks the file (default: `report.json` / `report.md` in the
-  current directory)
+- `--report <markdown|md|json>` – write a summary report to a file (`md` is a
+  shorthand for `markdown`). `--output <file>` picks the file (default:
+  `report.json` / `report.md` in the current directory)
 
 ### Selecting tests
 
@@ -411,8 +411,8 @@ shard count (argument errors exit with `BAD_ARGUMENT`).
 ### Reports
 
 `--report json` writes the summary as JSON (`probare::report_json`).
-`--report markdown` does it as markdown. Both functions are also callable
-directly on a `TestSummary`.
+`--report markdown` (shorthand `md`) does it as markdown. Both functions are
+also callable directly on a `TestSummary`.
 
 ```json
 {
@@ -516,7 +516,8 @@ auto ok = probare::run_tests(summary, options);
 
 The entrypoint returns a `probare::ExitCode`: `OK` (all passed), `WARNINGS`
 (warnings but no errors), `ERRORS`, `INTERRUPTED` (stopped before every selected
-test ran), or a flag/argument error (`UNKNOWN_FLAG`, `BAD_ARGUMENT`).
+test ran), `WRITE_FAILURE` (the report file could not be written), or a
+flag/argument error (`UNKNOWN_FLAG`, `BAD_ARGUMENT`).
 
 ## Examples
 
