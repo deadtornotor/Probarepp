@@ -29,12 +29,19 @@ namespace probare
 
     bool run_tests(TestSummary &summary_, const TestOptions &options_);
 
-    inline bool run_tests(TestSummary &summary_, unsigned int parallel_)
+    inline bool run_tests(TestSummary &summary_, bool parallel_)
     {
         TestOptions options{};
         if (!parallel_) {
             options.parallel_cores = 0;
         }
+        return run_tests(summary_, options);
+    }
+
+    inline bool run_tests(TestSummary &summary_, unsigned int parallel_)
+    {
+        TestOptions options{};
+        options.parallel_cores = parallel_;
         return run_tests(summary_, options);
     }
 
