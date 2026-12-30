@@ -203,7 +203,7 @@ namespace
                 run(key.file, key.name, entry.func, executed_);
 
             update_stats(summary_, result);
-            summary_.results[i++] = result;
+            summary_.results[i] = result;
         }
     }
 
