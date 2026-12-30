@@ -1,6 +1,7 @@
 #pragma once
 
 #include "probare_core/run.hpp"
+#include "probare_core/summary.hpp"
 
 #include <cstdint>
 #include <filesystem>
@@ -22,4 +23,7 @@ namespace probare
     void list_tests();
 
     void print_usage();
+
+    ExitCode output_report(ReportType type_, std::filesystem::path file_,
+                           const TestSummary &summary_);
 } // namespace probare

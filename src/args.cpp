@@ -1,9 +1,11 @@
 #include "_args.hpp"
 #include "_registry.hpp"
 
+#include "report.hpp"
 #include "run.hpp"
 
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <string>
 
@@ -164,6 +166,45 @@ namespace probare
                   << "  --output <file>     Report output file (default: "
                      "report.json/md)\n"
                   << "  --help              Print this help and exit\n";
+    }
+
+    ExitCode output_report(ReportType type_, std::filesystem::path file_,
+                           const TestSummary &summary_)
+    {
+        std::string output;
+        switch (type_) {
+        case probare::ReportType::JSON:
+            output = probare::report_json(summary_);
+            break;
+        case probare::ReportType::MARKDOWN:
+            output = probare::report_markdown(summary_);
+            break;
+        case probare::ReportType::NONE:
+            return probare::ExitCode::OK;
+        }
+
+        const std::filesystem::path &report_file{file_};
+        const auto parent{report_file.parent_path()};
+
+        if (!parent.empty()) {
+            std::error_code ec;
+            std::filesystem::create_directories(parent, ec);
+
+            if (ec) {
+                std::cerr << "error: could not create directory "
+                          << parent.string() << ": " << ec.message() << '\n';
+                return probare::ExitCode::WRITE_FAILURE;
+            }
+        }
+
+        std::ofstream ofs{report_file};
+        ofs << output;
+        if (!ofs) {
+            std::cerr << "error: could not write report to " << file_.string()
+                      << '\n';
+            return probare::ExitCode::WRITE_FAILURE;
+        }
+        return probare::ExitCode::OK;
     }
 } // namespace probare
 

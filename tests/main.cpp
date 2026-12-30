@@ -4,7 +4,6 @@
 #include "_interrupt.hpp"
 
 #include <chrono>
-#include <fstream>
 #include <iostream>
 
 inline constexpr uint64_t expected_errors{16};
@@ -68,40 +67,10 @@ int main(int argc_, char **argv_)
     std::cout << "[DURATION] ---- "
               << probare::format_duration(summary.duration) << "\n";
 
-    if (arguments.report != probare::ReportType::NONE) {
-        std::string output;
-        switch (arguments.report) {
-        case probare::ReportType::JSON:
-            output = probare::report_json(summary);
-            break;
-        case probare::ReportType::MARKDOWN:
-            output = probare::report_markdown(summary);
-            break;
-        case probare::ReportType::NONE:
-            break;
-        }
-
-        const std::filesystem::path &report_file{arguments.report_file};
-        const auto parent{report_file.parent_path()};
-
-        if (!parent.empty()) {
-            std::error_code ec;
-            std::filesystem::create_directories(parent, ec);
-
-            if (ec) {
-                std::cerr << "error: could not create directory " << parent
-                          << ": " << ec.message() << '\n';
-                return static_cast<int>(probare::ExitCode::WRITE_FAILURE);
-            }
-        }
-
-        std::ofstream ofs{report_file};
-        ofs << output;
-        if (!ofs) {
-            std::cerr << "error: could not write report to "
-                      << arguments.report_file << '\n';
-            return static_cast<int>(probare::ExitCode::WRITE_FAILURE);
-        }
+    probare::ExitCode report_ok = probare::output_report(
+        arguments.report, arguments.report_file, summary);
+    if (report_ok != probare::ExitCode::OK) {
+        return static_cast<int>(report_ok);
     }
 
     if (summary.error) {
