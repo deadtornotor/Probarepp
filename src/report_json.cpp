@@ -36,7 +36,7 @@ namespace probare
             std::string(indent_width, ' '), summary_.duration.count(),
             std::string(indent_width, ' '), ::report_json(summary_.results, 1));
     }
-}; // namespace probare
+} // namespace probare
 
 namespace
 {

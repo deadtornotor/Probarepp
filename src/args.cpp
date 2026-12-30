@@ -18,6 +18,8 @@ namespace probare
 
     ExitCode parse_args(int argc_, char **argv_, Arguments &args_)
     {
+        bool shards_given{false};
+
         for (int i = 1; i < argc_; ++i) {
             const std::string_view arg{argv_[i]};
 
@@ -70,6 +72,8 @@ namespace probare
                               << '\n';
                     return ExitCode::BAD_ARGUMENT;
                 }
+
+                shards_given = true;
             } else if (arg == "--shards") {
                 if (++i >= argc_) {
                     std::cerr << "error: " << arg << " requires a value\n";
@@ -96,8 +100,13 @@ namespace probare
             }
         }
 
-        if (args_.options.shard_count &&
-            (args_.options.shard_count > probare::test_count())) {
+        if (shards_given && !args_.options.shard_count) {
+            std::cerr << "error: shard index specified without shard count "
+                         "(--shards)\n";
+
+            return ExitCode::BAD_ARGUMENT;
+        } else if (args_.options.shard_count &&
+                   (args_.options.shard_count > probare::test_count())) {
             std::cerr << "error: shard count (" << args_.options.shard_count
                       << ") exceeds test count (" << probare::test_count()
                       << ")\n";
@@ -108,11 +117,6 @@ namespace probare
             std::cerr << "error: shard index (" << args_.options.shard_index
                       << ") exceeds shard count (" << args_.options.shard_count
                       << ")\n";
-
-            return ExitCode::BAD_ARGUMENT;
-        } else if (!args_.options.shard_count && args_.options.shard_index) {
-            std::cerr << "error: shard index specified without shard count "
-                         "(--shards)\n";
 
             return ExitCode::BAD_ARGUMENT;
         }
@@ -198,6 +202,7 @@ namespace probare
 
         std::ofstream ofs{report_file};
         ofs << output;
+        ofs.close();
         if (!ofs) {
             std::cerr << "error: could not write report to " << file_.string()
                       << '\n';

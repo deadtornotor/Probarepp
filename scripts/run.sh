@@ -48,10 +48,6 @@ while [[ $# -gt 0 ]]; do
 
 
         # build type, e.g. search dir for programs
-        dist)
-            BUILD_DIR_TYPE="dist"
-            shift
-            ;;
         release)
             BUILD_DIR_TYPE="Release"
             shift
@@ -87,9 +83,6 @@ if $BUILD_FIRST; then
             ;;
         RelWithDebInfo)
             "$SCRIPT_DIR/build.sh" -B "$BUILD_DIR" reldeb
-            ;;
-        dist)
-            "$SCRIPT_DIR/build.sh" -B "$BUILD_DIR"
             ;;
     esac
 fi
