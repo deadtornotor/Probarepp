@@ -56,7 +56,7 @@ namespace probare
 
         auto start_time = std::chrono::high_resolution_clock::now();
 
-        if (options_.parallel_cores) {
+        if (options_.parallel_cores > 1) {
             run_tests_parallel(summary_, tests, options_.parallel_cores,
                                executed);
         } else {
