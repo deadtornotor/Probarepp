@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <mutex>
 #include <regex>
 #include <source_location>
 #include <string>
@@ -76,6 +77,10 @@ namespace probare
                      std::string str_, TPattern p_,
                      std::source_location sl_ = std::source_location::current())
     {
+        /*regex has issues in parallel from the std*/
+        static std::mutex regex_mutex;
+        std::scoped_lock lock{regex_mutex};
+
         const std::regex r{p_};
         if (std::regex_match(str_, r)) {
             return;
