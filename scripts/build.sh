@@ -20,7 +20,10 @@ while [[ $# -gt 0 ]]; do
             fi
             shift 2
             ;;
-
+        clean)
+            BUILD_ARGS+=("--clean-first")
+            shift
+            ;;
         release)
             BUILD_ARGS+=("--config Release")
             shift

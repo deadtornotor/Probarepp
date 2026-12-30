@@ -1,11 +1,5 @@
 #pragma once
 
-#include "probare_core/version.hpp"
-
 #include "probare_core/tests.hpp"
 #include "probare_core/assert.hpp"
 #include "probare_core/require.hpp"
-
-#include "probare_core/run.hpp"
-#include "probare_core/report.hpp"
-

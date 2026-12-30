@@ -148,14 +148,24 @@ if(${PROJECT}_UNITY)
     set_target_properties(${PROJECT_NAME}
         PROPERTIES
         UNITY_BUILD ON
+        CXX_SCAN_FOR_MODULES OFF
     )
 endif()
+
 # ====================================================================
 # Pch
 # ====================================================================
 
 if(${PROJECT}_PCH)
-    # none currently
+    target_precompile_headers(${PROJECT_NAME}
+        PRIVATE
+        "<format>"
+        "<chrono>"
+        "<vector>"
+        "<functional>"
+        INTERFACE
+        "${CMAKE_CURRENT_SOURCE_DIR}/include/probare"
+    )
 endif()
 
 # ====================================================================

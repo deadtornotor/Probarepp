@@ -1,8 +1,7 @@
-#include "probare_core/report.hpp"
-
 #include "_args.hpp"
 #include "_interrupt.hpp"
-#include "probare_core/run.hpp"
+
+#include "probare_core/report.hpp"
 
 #include <chrono>
 #include <filesystem>
