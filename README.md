@@ -432,7 +432,67 @@ directly on a `TestSummary`.
 }
 ```
 
-`status` is `P` (passed), `W` (warned), `F` (failed) or `N` (not run).
+`status` is `P` (passed), `W` (warned) or `F` (failed).
+
+The markdown report groups the results by file, lists each test with its status
+(`PASS`, `WARN` or `FAIL`) and share of the total duration, splits parameterized
+tests into `### test/provider` sections, and skips tests that never ran:
+
+```markdown
+# Test Report
+
+| Tests | Passed | Warnings | Errors | Duration     |
+| ----- | ------ | -------- | ------ | ------------ |
+| 67    | 31     | 20       | 16     | 695μs 943ns |
+
+## Files
+
+| File               | Tests | Passed | Warnings | Errors | Duration        | % of total |
+| ------------------ | ----- | ------ | -------- | ------ | --------------- | ---------- |
+| assert_macros.cpp  | 21    | 4      | 17       | 0      | 496μs 951ns    | 71.4%      |
+| loops.cpp          | 2     | 2      | 0        | 0      | 7μs 24ns       | 1.0%       |
+| messages.cpp       | 2     | 2      | 0        | 0      | 7μs 133ns      | 1.0%       |
+| parameterized.cpp  | 5     | 3      | 2        | 0      | 6μs 844ns      | 1.0%       |
+| report.cpp         | 9     | 8      | 1        | 0      | 234μs 141ns    | 33.6%      |
+| require_macros.cpp | 14    | 0      | 0        | 14     | 94μs 499ns     | 13.6%      |
+| runner.cpp         | 2     | 0      | 0        | 2      | 9μs 318ns      | 1.3%       |
+| select.cpp         | 7     | 7      | 0        | 0      | 1ms 56μs 976ns | 151.9%     |
+| self_test.cpp      | 1     | 1      | 0        | 0      | 29μs 475ns     | 4.2%       |
+| select_probe.cpp   | 4     | 4      | 0        | 0      | 100ns           | 0.0%       |
+
+## assert_macros.cpp
+
+| Test                                          | Status | Duration     | % of total | Warnings |
+| --------------------------------------------- | ------ | ------------ | ---------- | -------- |
+| assert_eq_failure_records_warning             | WARN   | 23μs 966ns  | 3.4%       | 1        |
+| assert_failure_does_not_abort_test            | WARN   | 8μs 246ns   | 1.2%       | 1        |
+| assert_false_failure_records_warning          | WARN   | 4μs 298ns   | 0.6%       | 1        |
+| assert_float_eq_failure_records_warning       | WARN   | 8μs 556ns   | 1.2%       | 1        |
+| assert_float_eq_non_finite_ieee_semantics     | WARN   | 19μs 276ns  | 2.8%       | 1        |
+| assert_float_eq_respects_epsilon              | WARN   | 51μs 427ns  | 7.4%       | 1        |
+| ... | ... | ... | ... | ... |
+
+...
+
+## parameterized.cpp
+
+### param_pair_forwarded/param_pair_forwarded_cases
+
+| Index | Status | Duration | % of total | Warnings |
+| ----- | ------ | -------- | ---------- | -------- |
+| 0     | PASS   | 341ns    | 0.0%       | 0        |
+| 1     | PASS   | 351ns    | 0.1%       | 0        |
+| 2     | PASS   | 80ns     | 0.0%       | 0        |
+
+### param_zero_mismatch/param_zero_mismatch_cases
+
+| Index | Status | Duration   | % of total | Warnings |
+| ----- | ------ | ---------- | ---------- | -------- |
+| 0     | WARN   | 2μs 305ns | 0.3%       | 1        |
+| 1     | WARN   | 3μs 767ns | 0.5%       | 1        |
+
+...
+```
 
 ### Parallel
 
