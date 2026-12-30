@@ -20,7 +20,7 @@ int main(int argc_, char **argv_)
 
         return static_cast<int>(probare::ExitCode::OK);
     } else if (arguments.list) {
-        ::probare::list_tests();
+        ::probare::list_tests(arguments.options);
 
         return static_cast<int>(probare::ExitCode::OK);
     }

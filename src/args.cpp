@@ -1,12 +1,14 @@
 #include "_args.hpp"
 #include "_registry.hpp"
 
+#include "registry.hpp"
 #include "report.hpp"
 
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <vector>
 
 namespace
 {
@@ -139,10 +141,15 @@ namespace probare
         return ExitCode::OK;
     }
 
-    void list_tests()
+    void list_tests(const TestOptions &options_)
     {
+        const std::vector<TestEntryKey> selected{
+            test_select(options_.filters, options_.skips, options_.shard_index,
+                        options_.shard_count)};
+
         std::scoped_lock lock(probare::test_map_mutex());
-        for (const auto &[key, entry] : probare::test_map_internal()) {
+        for (const auto &key : selected) {
+            const auto &entry{probare::test_map_internal().at(key)};
             if (entry.serial) {
                 std::cout << "(S) ";
             } else {
@@ -157,7 +164,7 @@ namespace probare
         std::cout << "Probarepp: a small multithreaded C++ testing library\n\n"
                   << "Usage: probarepp_test [options]\n\n"
                   << "Options:\n"
-                  << "  --list              List all registered tests\n"
+                  << "  --list              List selected tests\n"
                   << "  --serial            Run tests serially\n"
                   << "  --filter <pattern>  Run only tests matching pattern\n"
                   << "  --skip <pattern>    Skip tests matching pattern\n"

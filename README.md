@@ -383,8 +383,8 @@ probarepp_test [--list] [--help] [--serial] [--cores <n>] \
                [--report <markdown|md|json>] [--output <file>]
 ```
 
-- `--list` - print every registered test, prefixed with `(P)` (parallel) or
-  `(S)` (serial), and exit
+- `--list` - print the selected tests, honoring `--filter`/`--skip`/`--shard`/
+  `--shards`, prefixed with `(P)` (parallel) or `(S)` (serial), and exit
 - `--help` - print the usage summary and exit
 - `--serial` - run every test serially (no threads)
 - `--cores <n>` - cap the parallel run at `n` workers (default:

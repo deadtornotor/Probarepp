@@ -30,7 +30,7 @@ int main(int argc_, char **argv_)
 
         return static_cast<int>(probare::ExitCode::OK);
     } else if (arguments.list) {
-        ::probare::list_tests();
+        ::probare::list_tests(arguments.options);
 
         return static_cast<int>(probare::ExitCode::OK);
     }
@@ -74,7 +74,9 @@ int main(int argc_, char **argv_)
     }
 
     if (summary.error) {
+        /* do nothing */
     } else if (summary.warnings) {
+        /* do nothing */
     } else if (!ok || ::probare::stop_requested()) {
         std::cerr << "Tests were interrupted\n";
         return static_cast<int>(probare::ExitCode::INTERRUPTED);

@@ -11,7 +11,7 @@ namespace probare
     enum class ReportType : uint8_t { NONE = 0, MARKDOWN, JSON };
 
     struct Arguments {
-        probare::TestOptions options{};
+        TestOptions options{};
         std::filesystem::path report_file{};
         ReportType report{ReportType::NONE};
         bool list{false};
@@ -20,7 +20,7 @@ namespace probare
 
     ExitCode parse_args(int argc_, char **argv_, Arguments &args_);
 
-    void list_tests();
+    void list_tests(const TestOptions &options_);
 
     void print_usage();
 
