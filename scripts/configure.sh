@@ -46,19 +46,16 @@ while [[ $# -gt 0 ]]; do
 
         # Compilers
         clang)
-            CLEAN=true
             export CC="clang"
             export CXX="clang++"
             shift
             ;;
         gcc)
-            CLEAN=true
             export CC="gcc"
             export CXX="g++"
             shift
             ;;
         cc)
-            CLEAN=true
             export CC="cc"
             export CXX="c++"
             shift
@@ -84,6 +81,11 @@ while [[ $# -gt 0 ]]; do
             ;;
     esac
 done
+
+# Clear cmake cache to always be up to date with args parsed to the script
+if ! $CLEAN && [[ -f "$BUILD_DIR/CMakeCache.txt" ]]; then
+    rm "$BUILD_DIR/CMakeCache.txt"
+fi
 
 if $CLEAN; then
     echo "Cleaning build dir"

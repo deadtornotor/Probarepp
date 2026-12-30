@@ -41,7 +41,7 @@ Creates the CMake project (default generator: `Ninja Multi-Config`, build dir
 | `ubsan`          | `-DPROBAREPP_SANITIZER=undefined`       |
 | *(other)*        | passed straight through to cmake        |
 
-`CC`/`CXX` default to `clang`/`clang++`; pass `gcc` or `cc` to keep the
+`CC`/`CXX` default to `clang`/`clang++`. Pass `gcc` or `cc` to keep the
 environment's compilers.
 
 ### build.sh

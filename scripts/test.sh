@@ -94,6 +94,9 @@ check "demo --filter demo exits OK" 0 -- "$DEMO" --filter demo
 check "demo --bogus rejected" 1 -- "$DEMO" --bogus
 check "demo --filter (missing value) rejected" 2 -- "$DEMO" --filter
 check "demo --shard 5 --shards 2 rejected" 2 -- "$DEMO" --shard 5 --shards 2
+check "demo --shard without --shards rejected" 2 -- "$DEMO" --shard 1
+check "demo --shard 0 with --shards 2 accepted" 0 -- "$DEMO" --shard 0 --shards 2
+check "demo --shards exceeding test count rejected" 2 -- "$DEMO" --shards 99999
 check "demo --report markdown --output out.md" 0 -- "$DEMO" --report markdown --output build/report/out.md
 check "demo --report md --output out2.md" 0 -- "$DEMO" --report md --output build/report/out2.md
 check "demo --report json --output out.json" 0 -- "$DEMO" --report json --output build/report/out.json
