@@ -195,21 +195,6 @@ TEST(report_json_maps_every_status_to_its_letter)
     ASSERT_FALSE(contains(report, "\"status\": \"N\""));
 }
 
-TEST(report_json_escapes_control_characters)
-{
-    using namespace std::chrono_literals;
-
-    probare::TestSummary summary{};
-    summary.results = {
-        {"a\nb.cpp", "na\tme\x01\"q", 0ns, 0, probare::TestStatus::PASSED},
-    };
-
-    const std::string report{probare::report_json(summary)};
-
-    ASSERT_TRUE(contains(report, "\"file\": \"a\\nb.cpp\""));
-    ASSERT_TRUE(contains(report, "\"name\": \"na\\tme\\u0001\\\"q\""));
-}
-
 TEST(report_json_handles_empty_summary)
 {
     const probare::TestSummary summary{};

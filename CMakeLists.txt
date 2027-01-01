@@ -10,7 +10,7 @@ list(APPEND CMAKE_MODULE_PATH
 # Prevent in-source builds
 # ====================================================================
 
-include(PreventInSourceBuilds)
+include(ProbarePreventInSourceBuilds)
 
 # ====================================================================
 # Project
@@ -48,9 +48,9 @@ include(GNUInstallDirs)
 # Global Setup
 # ====================================================================
 
-include(ProjectOptions)
-include(ProjectSettings)
-include(CompilerOptions)
+include(ProbareOptions)
+include(ProbareSettings)
+include(ProbareCompilerOptions)
 include(ProbareTest)
 
 # ====================================================================
@@ -250,6 +250,6 @@ install(
     "${CMAKE_CURRENT_SOURCE_DIR}/cmake/probareppConfig.cmake"
     "${CMAKE_CURRENT_BINARY_DIR}/probareppConfigVersion.cmake"
     "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ProbareTest.cmake"
-    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CompilerOptions.cmake"
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ProbareCompilerOptions.cmake"
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}
 )

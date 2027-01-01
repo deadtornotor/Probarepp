@@ -4,7 +4,7 @@ include_guard(GLOBAL)
 # installed consumers it is found via the CMAKE_MODULE_PATH entry that
 # includes this file. Skip if the command is already available.
 if(NOT COMMAND probare_setup_target_compiler_options)
-    include(CompilerOptions)
+    include(ProbareCompilerOptions)
 endif()
 
 # ====================================================================
