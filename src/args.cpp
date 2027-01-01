@@ -13,7 +13,9 @@
 namespace
 {
     bool parse_uint(std::string_view, uint32_t &);
-}
+
+    bool take_value(int &index_, int arg_count_, std::string_view name_);
+} // namespace
 
 namespace probare
 {
@@ -32,8 +34,7 @@ namespace probare
             } else if (arg == "--serial") {
                 args_.options.parallel_cores = 0;
             } else if (arg == "--report") {
-                if (++i >= argc_) {
-                    std::cerr << "error: " << arg << " requires a value\n";
+                if (!take_value(i, argc_, arg)) {
                     return ExitCode::BAD_ARGUMENT;
                 }
                 const std::string_view option{argv_[i]};
@@ -47,16 +48,13 @@ namespace probare
                     return ExitCode::BAD_ARGUMENT;
                 }
             } else if (arg == "--output") {
-                if (++i >= argc_) {
-                    std::cerr << "error: " << arg << " requires a value\n";
+                if (!take_value(i, argc_, arg)) {
                     return ExitCode::BAD_ARGUMENT;
                 }
                 const std::string_view output_file{argv_[i]};
-                args_.report_file = std::filesystem::path{
-                    std::filesystem::path() / output_file};
+                args_.report_file = std::filesystem::path{output_file};
             } else if (arg == "--filter" || arg == "--skip") {
-                if (++i >= argc_) {
-                    std::cerr << "error: " << arg << " requires a value\n";
+                if (!take_value(i, argc_, arg)) {
                     return ExitCode::BAD_ARGUMENT;
                 }
                 if (arg == "--filter") {
@@ -65,8 +63,7 @@ namespace probare
                     args_.options.skips.emplace_back(argv_[i]);
                 }
             } else if (arg == "--shard") {
-                if (++i >= argc_) {
-                    std::cerr << "error: " << arg << " requires a value\n";
+                if (!take_value(i, argc_, arg)) {
                     return ExitCode::BAD_ARGUMENT;
                 }
                 if (!parse_uint(argv_[i], args_.options.shard_index)) {
@@ -77,8 +74,7 @@ namespace probare
 
                 shards_given = true;
             } else if (arg == "--shards") {
-                if (++i >= argc_) {
-                    std::cerr << "error: " << arg << " requires a value\n";
+                if (!take_value(i, argc_, arg)) {
                     return ExitCode::BAD_ARGUMENT;
                 }
                 if (!parse_uint(argv_[i], args_.options.shard_count)) {
@@ -91,8 +87,7 @@ namespace probare
                     return ExitCode::BAD_ARGUMENT;
                 }
             } else if (arg == "--cores") {
-                if (++i >= argc_) {
-                    std::cerr << "error: " << arg << " requires a value\n";
+                if (!take_value(i, argc_, arg)) {
                     return ExitCode::BAD_ARGUMENT;
                 }
                 if (!parse_uint(argv_[i], args_.options.parallel_cores)) {
@@ -246,4 +241,12 @@ namespace
         }
     }
 
+    bool take_value(int &index_, int arg_count_, std::string_view name_)
+    {
+        if (++index_ >= arg_count_) {
+            std::cerr << "error: " << name_ << " requires a value\n";
+            return false;
+        }
+        return true;
+    }
 } // namespace

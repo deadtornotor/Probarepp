@@ -96,10 +96,8 @@ namespace
             stats_.warnings += result_.warnings;
             return;
         case TestStatus::NOT_RUN:
-            break;
+            return;
         }
-
-        return;
     }
 
     void run_tests_parallel(TestSummary &summary_,
@@ -123,7 +121,7 @@ namespace
         }
 
         summary_.results.resize(tests_.size());
-        std::atomic_size_t summary_index{};
+        std::atomic<std::size_t> summary_index{};
 
         PROBARE_MESSAGE("Running serial tests...");
         // Run Serial tests
@@ -222,49 +220,32 @@ namespace
 
         auto start_time = std::chrono::high_resolution_clock::now();
 
+        bool failed{false};
+
         try {
             func_();
         } catch (::probare::TestFailure) {
-            auto end_time = std::chrono::high_resolution_clock::now();
-            result.duration =
-                std::chrono::duration_cast<std::chrono::nanoseconds>(
-                    end_time - start_time);
-
-            result.warnings = warnings;
-            result.status = TestStatus::FAILED;
-
             PROBARE_MESSAGE("[        ERROR] {} exited with error", name_);
-            return result;
+            failed = true;
         } catch (const std::exception &ex) {
-            auto end_time = std::chrono::high_resolution_clock::now();
-            result.duration =
-                std::chrono::duration_cast<std::chrono::nanoseconds>(
-                    end_time - start_time);
-
-            result.warnings = warnings;
-            result.status = TestStatus::FAILED;
-
             PROBARE_MESSAGE("[  EXCEPTION  ] {} exited with exception: {}",
                             name_, ex.what());
-            return result;
+            failed = true;
         } catch (...) {
-            auto end_time = std::chrono::high_resolution_clock::now();
-            result.duration =
-                std::chrono::duration_cast<std::chrono::nanoseconds>(
-                    end_time - start_time);
-
-            result.warnings = warnings;
-            result.status = TestStatus::FAILED;
-
             PROBARE_MESSAGE("[  EXCEPTION  ] {} exited with unknown exception.",
                             name_);
-            return result;
+            failed = true;
         }
         auto end_time = std::chrono::high_resolution_clock::now();
         result.duration = std::chrono::duration_cast<std::chrono::nanoseconds>(
             end_time - start_time);
 
-        if (warnings) {
+        if (failed) {
+            result.warnings = warnings;
+            result.status = TestStatus::FAILED;
+
+            return result;
+        } else if (warnings) {
             result.warnings = warnings;
             result.status = TestStatus::WARNED;
             PROBARE_MESSAGE("[   WARNING   ] {} finished with warnings", name_);

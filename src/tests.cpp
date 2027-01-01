@@ -11,10 +11,6 @@ namespace probare
     {
         current_test_instance = name_;
     }
-    void set_current_test(const std::string &name_)
-    {
-        current_test_instance = name_;
-    }
 
     const std::string &current_test()
     {

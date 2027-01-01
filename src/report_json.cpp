@@ -69,6 +69,9 @@ namespace
 
     std::string report_json(const TestResult &result_, size_t indent_)
     {
+        const std::string outer(indent_width * indent_, ' ');
+        const std::string inner(indent_width * (indent_ + 1), ' ');
+
         return std::format("{}{{\n"
                            "{}\"file\": {},\n"
                            "{}\"name\": {},\n"
@@ -76,18 +79,10 @@ namespace
                            "{}\"warnings\": {},\n"
                            "{}\"status\": \"{}\"\n"
                            "{}}}",
-                           std::string(indent_width * indent_, ' '),
-                           std::string(indent_width * (indent_ + 1), ' '),
-                           json_quote(result_.file),
-                           std::string(indent_width * (indent_ + 1), ' '),
-                           json_quote(result_.name),
-                           std::string(indent_width * (indent_ + 1), ' '),
-                           result_.duration.count(),
-                           std::string(indent_width * (indent_ + 1), ' '),
-                           result_.warnings,
-                           std::string(indent_width * (indent_ + 1), ' '),
-                           status_name(result_.status),
-                           std::string(indent_width * indent_, ' '));
+                           outer, inner, json_quote(result_.file), inner,
+                           json_quote(result_.name), inner,
+                           result_.duration.count(), inner, result_.warnings,
+                           inner, status_name(result_.status), outer);
     }
 
     std::string json_quote(const std::string &value_)
