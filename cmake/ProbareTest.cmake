@@ -1,6 +1,6 @@
 include_guard(GLOBAL)
 
-# project_setup_target_compiler_options() lives in CompilerOptions; for
+# project_setup_target_compiler_options() lives in CompilerOptions. For
 # installed consumers it is found via the CMAKE_MODULE_PATH entry that
 # includes this file. Skip if the command is already available.
 if(NOT COMMAND probare_setup_target_compiler_options)

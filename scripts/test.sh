@@ -150,7 +150,7 @@ else
     pin_out="$(cmake -S "$PROJECT_ROOT/projects/consumer" -B "$PKG_TMP/consumer17" \
         -DCMAKE_PREFIX_PATH="$PKG_TMP/prefix" \
         -DCMAKE_CXX_STANDARD=17 2>&1)" || pin_rc=$?
-    # CMake wraps long messages across lines; normalize whitespace before matching.
+    # CMake wraps long messages across lines. Normalize whitespace before matching.
     pin_flat="$(printf '%s\n' "$pin_out" | tr -s '[:space:]' ' ')"
     if [[ $pin_rc -eq 0 && "$pin_flat" == *"will be raised to C++20"* ]]; then
         echo "PASS: C++17 pin warns instead of silent upgrade"

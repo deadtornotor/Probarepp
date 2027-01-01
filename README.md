@@ -152,8 +152,8 @@ add_probare_test(my_tests)         # or create_probare_test(...)
 
 The package config provides the `probarepp::probarepp` and
 `probarepp::probarepp_main` targets plus the `add_probare_test` /
-`create_probare_test` helpers. Linking `probarepp` raises consumers to C++20;
-pinning a lower standard produces a warning.
+`create_probare_test` helpers. Linking `probarepp` raises consumers to C++20.
+Pinning a lower standard produces a warning.
 
 ## CMake Targets
 
@@ -351,14 +351,14 @@ Everything is found in the `probare` namespace
 | test_exists(TestEntryKey) | `bool`                                                             | Whether a (file, name) key is registered                                                                                                                                                                     |
 | test_select(...)          | `std::vector<TestEntryKey>`                                        | Select tests by filter / skip / shard pattern (see below)                                                                                                                                                    |
 | tests(...)                | `std::vector<TestEntry>`                                           | Resolve a list of `TestEntryKey`s into their entries                                                                                                                                                         |
-| run_tests()               | `bool run_tests(TestSummary &, const TestOptions &)`               | Run tests; returns true when every selected test completed without errors (false on error or interrupt)                                                                                                      |
+| run_tests()               | `bool run_tests(TestSummary &, const TestOptions &)`               | Runs the tests. It returns true when every selected test completed without errors (false on error or interrupt)                                                                                              |
 | run_tests()               | `bool run_tests(TestSummary &, unsigned int parallel)`             | Convenience overload. `0` forces serial execution, otherwise takes `parallel` count for parallel tests                                                                                                       |
 | current_test()            | `const std::string &`                                              | Name of the test currently running (set by the runner before each test)                                                                                                                                      |
 | send_message()            | function                                                           | Thread safe message output (stdout), supports std::format                                                                                                                                                    |
 | send_error()              | function                                                           | Thread safe error output (stderr), supports std::format                                                                                                                                                      |
 | message_mutex()           | `std::mutex &`                                                     | The message mutex used by the library for thread safe output, you can lock this if you have messages not comming through the message functions                                                               |
-| test_warnings()           | `uint64_t &`                                                       | Per-thread warning count of the running test; `ASSERT_*` failures increment it (see ASSERT vs REQUIRE)                                                                                                       |
-| Version                   | struct with static `major()` / `minor()` / `patch()` / `version()` | Library version; also available as the `PROBARE_VERSION`, `PROBARE_VERSION_MAJOR`, `PROBARE_VERSION_MINOR` and `PROBARE_VERSION_PATCH` macros                                                                |
+| test_warnings()           | `uint64_t &`                                                       | Per-thread warning count of the running test. `ASSERT_*` failures increment it (see ASSERT vs REQUIRE)                                                                                                       |
+| Version                   | struct with static `major()` / `minor()` / `patch()` / `version()` | Library version. It is also available as the `PROBARE_VERSION`, `PROBARE_VERSION_MAJOR`, `PROBARE_VERSION_MINOR` and `PROBARE_VERSION_PATCH` macros                                                          |
 | report_json()             | `std::string report_json(const TestSummary &)`                     | Serialize a summary as JSON (see Reports)                                                                                                                                                                    |
 | report_markdown()         | `std::string report_markdown(const TestSummary &)`                 | Serialize a summary as Markdown (see Reports)                                                                                                                                                                |
 | format_duration()         | `std::string format_duration(std::chrono::nanoseconds)`            | Human readable duration string                                                                                                                                                                               |
@@ -367,8 +367,8 @@ Everything is found in the `probare` namespace
 
 `TestSummary` holds one `TestResult` per selected test (`file`, `name`,
 `duration`, `warnings` and a `TestStatus`: `NOT_RUN`, `PASSED`, `WARNED` or
-`FAILED`; tests that never ran because of an interrupt stay `NOT_RUN`), the
-total `duration`, and the atomic counters `success`, `warnings` and `error`.
+`FAILED`), the total `duration`, and the atomic counters `success`, `warnings`
+and `error`. Tests that never ran because of an interrupt stay `NOT_RUN`.
 
 ## Entrypoint
 
